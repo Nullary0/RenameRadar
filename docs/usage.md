@@ -8,7 +8,7 @@ For a no-install, selected-file scan, use the [browser edition](https://nullary0
 
 ## Before you begin
 
-Development source 1.1.2 (unreleased) targets Linux and Windows; the release CI matrix covers Python 3.11 and 3.13. macOS remains experimental, with verification pending in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1). macOS command examples are for volunteer testing, not verified support.
+Development source 1.2.0 (unreleased) targets Linux and Windows; the release CI matrix covers Python 3.11 and 3.13. macOS remains experimental, with verification pending in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1). macOS command examples are for volunteer testing, not verified support.
 
 First follow the [README quick start](../README.md) to download RenameRadar and run the synthetic demo. 
 
@@ -160,7 +160,7 @@ python -m unittest discover -s tests -v
 
 Tests use fictional names and temporary repositories. Linux and Windows CI is the release gate; experimental macOS checks use a separate manually triggered workflow. A cancelled runner is not a pass. This tool was developed with AI assistance. See the repository LICENSE.
 
-**Versioning:** Development source 1.1.2 (unreleased); audit JSON schema 2 and its existing exit codes are unchanged.
+**Versioning:** Development source 1.2.0 (unreleased); audit JSON schema 2 and its existing exit codes are unchanged.
 
 **Rule references:** [Username changes](https://docs.github.com/en/account-and-profile/concepts/username-changes) · [Username reference](https://docs.github.com/en/account-and-profile/reference/username-reference) · [Actions and reusable workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions) · [Git index format](https://git-scm.com/docs/gitformat-index).
 

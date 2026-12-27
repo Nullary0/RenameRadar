@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.2 (unreleased)
+## 1.2.0 (unreleased)
+
+- Adds browser scan coverage for nested GitHub composite-action manifests at `.github/actions/<name>/action.yml` and `action.yaml`, including deeper non-hidden directories. Other hidden files, secret names, ignored directories and existing scan limits stay excluded. CLI behavior and both report formats are unchanged. See [issue #5](https://github.com/Nullary0/RenameRadar/issues/5).
+
+## 1.1.2 (development)
 
 - Keeps keyboard focus on the first newly revealed browser finding when choosing Show more findings. CLI behavior and both report formats are unchanged.
 

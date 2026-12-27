@@ -5,6 +5,20 @@ const fixture=(path,body,size)=>{const bytes=Buffer.from(body);return {name:path
 const run=(...files)=>scan(files,'old-labs','new-labs');
 test('validates distinct complete account handles',()=>{for(const n of ['-wrong','bad--name','a'.repeat(40),'a.b',''])assert.equal(validate(n,'valid'),false);assert.equal(validate('OLD','old'),false);assert.equal(validate('0','short-name'),true);});
 test('policy rejects hidden, sensitive, control and vendor paths; keeps GitHub workflows',()=>{for(const n of ['.git/config','config/.env','.github/dependabot.yml','.github/workflows/.hidden.yml','id_ed25519.txt','token.json','cfg/private-key.json','vendor/lib.js','doc/secret.yaml','p/../a.md','/README.md','x.png','a\u202eb.md','credentials/config.json'])assert.equal(allowed(n),false,n);for(const n of ['README.md','.github/workflows/test.yml','.github/CODEOWNERS','docs/CODEOWNERS'])assert.equal(allowed(n),true,n);});
+test('only nested composite action manifests pass the hidden-directory exception',async()=>{
+ const good=['.github/actions/compile/action.yml','.github/actions/tools/lint/action.yaml','.github/workflows/test.yml','.github/CODEOWNERS'];
+ const bad=['.github/actions/action.yml','.github/actions/.hidden/action.yml','.github/actions/compile/.hidden/action.yaml','.github/actions/compile/.github/action.yml','.github/actions/secrets/action.yml','.github/actions/private-key/action.yml','.github/actions/vendor/action.yml','.github/actions/build/action.yml','.github/actions/compile/node_modules/action.yaml','.github/actions/compile/../action.yml','.github/actions/compile/./action.yml','.github/actions/compile//action.yml','.github/actions/compile/action.yml.bak','.github/actions/compile/backup.yml','.github/actions/compile/README.md','.github/other/compile/action.yml','.github/dependabot.yml','.github/workflows/sub/test.yml','.github/workflows/.hidden.yml','.github/actions/a\\action.yml','.github/actions/a:b/action.yml','.github/actions/a\u202eb/action.yml',`.github/actions/${'a'.repeat(1024)}/action.yml`];
+ for(const path of good)assert.equal(allowed(path),true,path);
+ for(const path of bad)assert.equal(allowed(path),false,path);
+ const content='runs:\n  using: composite\n  steps:\n    - uses: old-labs/job@v1';
+ let excludedReads=0;
+ const excluded=bad.map(path=>({...fixture(path,content),arrayBuffer:async()=>{excludedReads++;return Buffer.from(content);}}));
+ const oversized={...fixture('.github/actions/large/action.yml',content,limits.file+1),arrayBuffer:async()=>{throw Error('must not read oversized manifest');}};
+ const r=await run(...good.slice(0,2).map(path=>fixture(path,content)),...excluded,oversized);
+ assert.equal(excludedReads,0);assert.equal(r.scanned,2);assert.equal(r.skipped.excluded,bad.length);assert.equal(r.skipped.oversize,1);
+ assert.deepEqual(r.findings.map(f=>[f.path,f.line,f.rule,f.risk]),good.slice(0,2).map(path=>[path,4,'workflow','broken']));
+ assert(!JSON.stringify(r).includes('old-labs/job@v1'));
+});
 test('URLs use exact host and owner segments; masked URL components are not text mentions',async()=>{
  const body=['https://github.com.evil.example/old-labs/repo https://notgithub.com/old-labs/repo','https://github.com/old-labs-extra/project https://example.com/@old-labs','https://old-labs.github.io.evil.example/ https://github.com@outside.example/old-labs/repo','https://github.com/OLD-labs/widget?secret=SPECIMEN_CREDENTIAL','https://github.com/old-labs','git@github.com:old-labs/example.git','https://raw.githubusercontent.com/old-labs/example/main/doc.txt','https://api.github.com/repos/old-labs/widgets','https://old-labs.github.io/about','https://gist.github.com/old-labs/1234'];
  const r=await run(fixture('README.md',body.join('\n')));assert.deepEqual(r.findings.map(x=>[x.rule,x.line]),[['profile',5],['gist',10],['repository',4],['repository',6],['raw',7],['api',8],['pages',9]]);assert(!JSON.stringify(r).includes('SPECIMEN_CREDENTIAL'));assert(!JSON.stringify(r).includes('example.git'));});

@@ -17,7 +17,8 @@ The 0.x releases are historical development milestones.
 
 ## In progress
 
-- v1.1.2 (unreleased): retain keyboard focus on newly revealed browser findings.
+- v1.2.0 (unreleased): allow nested composite-action manifests under `.github/actions/` while preserving privacy exclusions ([issue #5](https://github.com/Nullary0/RenameRadar/issues/5)).
+- v1.1.2 (development): retain keyboard focus on newly revealed browser findings.
 - v1.1.1 (development): stop abandoned browser scans and prevent overlapping reads.
 
 - Collect feedback on browser rules and folder-selection support.

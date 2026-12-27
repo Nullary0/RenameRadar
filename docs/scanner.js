@@ -23,7 +23,11 @@ const RenameRadar = (() => {
     if (!path || path.length > 1024 || /[\x00-\x1f\x7f\\:\u202a-\u202e\u2066-\u2069]/.test(path)) return false;
     const parts = path.split('/'), n = parts.at(-1).toLowerCase();
     if (parts.some(p => !p || p === '..' || p === '.' || secret.test(p) || skipDir.test(p))) return false;
-    if (parts.some(p=>p.startsWith('.')) && !/^\.github\/(?:CODEOWNERS|workflows\/[^/.][^/]*\.ya?ml)$/.test(path)) return false;
+    if (parts.some(p=>p.startsWith('.'))) {
+      // Only .github itself may be hidden, and only for these exact manifests.
+      if (parts.slice(1).some(p=>p.startsWith('.'))) return false;
+      if (!/^\.github\/(?:CODEOWNERS|workflows\/[^/]+\.ya?ml|actions\/(?:[^/]+\/)+action\.ya?ml)$/.test(path)) return false;
+    }
     return special.has(n) || text.has(n.split('.').length > 1 ? n.split('.').at(-1) : '');
   };
   const validate = (a,b) => names.test(a) && names.test(b) && !a.includes('--') && !b.includes('--') && a.toLowerCase() !== b.toLowerCase();

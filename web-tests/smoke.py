@@ -44,6 +44,38 @@ try:
         expect(page.locator('#count')).to_have_text('2 findings')
         expect(page.locator('#status')).to_contain_text('1 excluded')
         expect(page.locator('.hit').first).to_contain_text('.github/workflows/test.yml:2')
+        # Real folder selection: nested composite manifests are allowed, but
+        # neighboring .github files and hidden/secret/vendor children are not.
+        action_paths = [
+            '.github/actions/compile/action.yml',
+            '.github/actions/tools/lint/action.yaml',
+        ]
+        excluded_paths = [
+            '.github/actions/action.yml',
+            '.github/actions/compile/.hidden/action.yml',
+            '.github/actions/secrets/action.yml',
+            '.github/actions/vendor/action.yml',
+            '.github/actions/build/action.yml',
+            '.github/actions/compile/action.yml.bak',
+            '.github/other/compile/action.yml',
+        ]
+        for path in action_paths + excluded_paths:
+            target = repo/path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('runs:\n  using: composite\n  steps:\n    - uses: example-old-username/build@v2\n')
+        page.locator('#folder').set_input_files([])
+        page.locator('#folder').set_input_files(repo)
+        page.locator('.primary').click()
+        expect(page.locator('#count')).to_have_text('4 findings')
+        expect(page.locator('#status')).to_contain_text('8 excluded')
+        for path in action_paths:
+            expect(page.locator('.hit').filter(has_text=path+':4')).to_have_count(1)
+        with page.expect_download() as downloaded:
+            page.locator('#export').click()
+        report = json.loads(Path(downloaded.value.path()).read_text())
+        assert len(report['findings']) == 4
+        assert all(path not in {f['path'] for f in report['findings']} for path in excluded_paths)
+        assert 'example-old-username/build@v2' not in json.dumps(report)
         page.locator('#files').set_input_files(repo/'README.md')
         page.locator('.primary').click()
         expect(page.locator('#count')).to_have_text('1 finding')
