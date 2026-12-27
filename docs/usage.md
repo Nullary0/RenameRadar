@@ -8,7 +8,7 @@ For a no-install, selected-file scan, use the [browser edition](https://nullary0
 
 ## Before you begin
 
-Development source 1.2.0 (unreleased) targets Linux and Windows; the release CI matrix covers Python 3.11 and 3.13. macOS remains experimental, with verification pending in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1). macOS command examples are for volunteer testing, not verified support.
+Development source 1.2.1 (unreleased) targets Linux and Windows; the release CI matrix covers Python 3.11 and 3.13. macOS remains experimental and unverified; both macOS jobs in the [earlier run](https://github.com/Nullary0/RenameRadar/actions/runs/52050407603) were cancelled. macOS command examples are for volunteer testing, not verified support.
 
 First follow the [README quick start](../README.md) to download RenameRadar and run the synthetic demo. 
 
@@ -130,7 +130,7 @@ Open the file named before the colon and examine line 7. Brackets tell you its r
 | Redirect | Repository links, Git/SSH references, direct fetch/push remotes | Use the canonical owner. Old repository paths usually redirect, but a new repository at the prior address can override the redirect. Some namespaces are permanently retired. |
 | Review | GitHub API (including user routes), raw and archive links, Pages hostnames, package URLs and shortcuts, noreply addresses, explicit owner/repo literals | Check dependent code and package consumers. A working redirect does not update a string comparison or prove that a dependency still resolves. Review account email attribution: numeric-ID noreply addresses and legacy addresses differ, and signature verification may be affected. Never assume a history rewrite is necessary. |
 
-Heuristics are case-insensitive, match complete owner segments, and emit at most one finding per category per line. A finding is a place to review, not proof of a broken service. An old username that now points to another account is especially important to check.
+Heuristics are case-insensitive, match complete owner segments, and emit at most one finding per category per line. Repository references include the documented [SSH-over-port-443 clone URL](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port) and [redirect.github.com links](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/autolinked-references-and-urls) in development v1.2.1; direct SSH fetch/push URLs are also recognized in local configuration. A finding is a place to review, not proof of a broken service. An old username that now points to another account is especially important to check.
 
 ### Output & exit status
 
@@ -160,7 +160,7 @@ python -m unittest discover -s tests -v
 
 Tests use fictional names and temporary repositories. Linux and Windows CI is the release gate; experimental macOS checks use a separate manually triggered workflow. A cancelled runner is not a pass. This tool was developed with AI assistance. See the repository LICENSE.
 
-**Versioning:** Development source 1.2.0 (unreleased); audit JSON schema 2 and its existing exit codes are unchanged.
+**Versioning:** Development source 1.2.1 (unreleased); audit JSON schema 2 and its existing exit codes are unchanged.
 
 **Rule references:** [Username changes](https://docs.github.com/en/account-and-profile/concepts/username-changes) · [Username reference](https://docs.github.com/en/account-and-profile/reference/username-reference) · [Actions and reusable workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions) · [Git index format](https://git-scm.com/docs/gitformat-index).
 

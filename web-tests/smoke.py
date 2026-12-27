@@ -76,6 +76,16 @@ try:
         page.locator('.primary').click()
         expect(page.locator('#count')).to_have_text('1 finding')
         assert 'SECRET_FIXTURE' not in page.locator('body').inner_text()
+        page.locator('#files').set_input_files({'name':'references.md','mimeType':'text/plain',
+            'buffer':b'ssh://git@ssh.github.com:443/example-old-username/tool.git\nhttps://redirect.github.com/example-old-username/tool/issues/1?private=SECRET_FIXTURE'})
+        page.locator('.primary').click()
+        expect(page.locator('#count')).to_have_text('2 findings')
+        expect(page.get_by_role('button',name='Redirect 2')).to_be_visible()
+        with page.expect_download() as downloaded:
+            page.locator('#export').click()
+        report=json.loads(Path(downloaded.value.path()).read_text())
+        assert [(f['risk'], f['rule'], f['line']) for f in report['findings']] == [('redirect','repository',1),('redirect','repository',2)]
+        assert all(value not in json.dumps(report) for value in ('ssh.github.com','redirect.github.com','SECRET_FIXTURE'))
         # Artificially hold a selected File read to verify abandoned scans stop
         # before another file and the controls prevent overlapping scans.
         page.locator('#files').set_input_files([

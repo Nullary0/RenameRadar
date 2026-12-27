@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.1 (unreleased)
+
+- Fixes false negatives for the documented GitHub SSH-over-HTTPS-port clone URL (`ssh://git@ssh.github.com:443/OWNER/REPO.git`) and `redirect.github.com` repository reference URLs. Both browser and CLI use existing repository/remote risk categories with no report-format or privacy changes.
+
+## 1.2.0 (development)
 
 - Adds browser scan coverage for nested GitHub composite-action manifests at `.github/actions/<name>/action.yml` and `action.yaml`, including deeper non-hidden directories. Other hidden files, secret names, ignored directories and existing scan limits stay excluded. CLI behavior and both report formats are unchanged. See [issue #5](https://github.com/Nullary0/RenameRadar/issues/5).
 

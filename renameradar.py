@@ -11,7 +11,7 @@ import struct
 import sys
 from urllib.parse import urlsplit
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 ISSUES_URL = "https://github.com/Nullary0/RenameRadar/issues"
 RISKS = ("broken", "identity", "redirect", "review")
 INTENTIONAL_SKIPS = {"excluded-type-or-name", "tracked-non-file", "binary"}
@@ -179,6 +179,9 @@ class Detector:
             if u.scheme.lower() not in {"http","https","git","ssh","git+https","git+ssh"}:
                 return None
             host = (u.hostname or "").lower()
+            # GitHub documents this alternate SSH endpoint over TCP port 443.
+            if host == "ssh.github.com" and (u.scheme.lower() != "ssh" or u.username != "git" or u.password or u.port != 443):
+                return None
         except ValueError:
             return None
         parts = u.path.strip("/").split("/")
@@ -187,6 +190,10 @@ class Detector:
             return "pages"
         if host in {"www.github.com", "github.com"} and parts[0].lower() == old:
             return "profile" if len(parts) == 1 else "repository"
+        if host == "ssh.github.com" and parts[0].lower() == old and len(parts) == 2 and parts[1]:
+            return "repository"
+        if host == "redirect.github.com" and u.scheme.lower() in {"http", "https"} and parts[0].lower() == old and len(parts) >= 2 and parts[1]:
+            return "repository"
         if host == "api.github.com" and len(parts) >= 3 and parts[0].lower() == "repos" and parts[1].lower() == old:
             return "api"
         if host == "api.github.com" and len(parts) >= 2 and parts[0].lower() == "users" and parts[1].lower() == old:

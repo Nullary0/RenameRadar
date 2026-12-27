@@ -40,6 +40,8 @@ const RenameRadar = (() => {
       if (h === 'api.github.com' && ((p[0]==='repos' && p[1]===owner && p[2]) || (p[0]==='users' && p[1]===owner))) return 'api';
       if(p[0]!==owner) return;
       if(['github.com','www.github.com'].includes(h)) return p.length===1 ? 'profile':'repository';
+      if(h==='ssh.github.com' && u.protocol==='ssh:' && u.username==='git' && !u.password && u.port==='443' && p.length===2 && p[1]) return 'repository';
+      if(h==='redirect.github.com' && ['http:','https:'].includes(u.protocol) && p.length>=2 && p[1]) return 'repository';
       if(['gist.github.com','gist.githubusercontent.com'].includes(h)) return 'gist';
       if(['raw.githubusercontent.com','codeload.github.com'].includes(h) && p.length>1) return 'raw';
     } catch { /* malformed URL: not a finding */ }

@@ -12,17 +12,17 @@ RenameRadar is a small, offline tool for finding old GitHub username references.
 - [v1.0.0](https://github.com/Nullary0/RenameRadar/releases/tag/v1.0.0): first stable release for Linux and Windows; all supported-platform CI checks passed.
 
 - v1.1.0: no-install browser-local scanning for selected files, privacy-minimized JSON reports and a dedicated browser test workflow.
+- v1.1.1 (development): stop abandoned browser scans and prevent overlapping reads.
+- v1.1.2 (development): retain keyboard focus on newly revealed browser findings.
+- v1.2.0 (development): allow nested composite-action manifests under `.github/actions/` while preserving privacy exclusions ([issue #5](https://github.com/Nullary0/RenameRadar/issues/5)).
+- v1.2.1 (unreleased development): correct missed documented GitHub SSH-over-port-443 and redirect-host repository references.
 
-The 0.x releases are historical development milestones.
+The 0.x releases are historical development milestones. Completed development work is not automatically a stable release.
 
 ## In progress
 
-- v1.2.0 (unreleased): allow nested composite-action manifests under `.github/actions/` while preserving privacy exclusions ([issue #5](https://github.com/Nullary0/RenameRadar/issues/5)).
-- v1.1.2 (development): retain keyboard focus on newly revealed browser findings.
-- v1.1.1 (development): stop abandoned browser scans and prevent overlapping reads.
-
 - Collect feedback on browser rules and folder-selection support.
-- macOS remains experimental and unverified. Follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1) for volunteer testing and a separate manual CI workflow.
+- macOS remains experimental and unverified. [Historical issue #1](https://github.com/Nullary0/RenameRadar/issues/1) was closed, but both macOS jobs in its [referenced run](https://github.com/Nullary0/RenameRadar/actions/runs/52050407603) were cancelled before test steps. The separate manual CI workflow remains available for verification.
 
 ## Next
 

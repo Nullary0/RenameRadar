@@ -33,6 +33,8 @@ class Rules(unittest.TestCase):
             (".github/actions/step/action.yml","    - uses: 'before-labs/r/f@ref'","workflow"),
             (".github/workflows/test.yml","    uses: before-labs/r/.github/workflows/test.yml@01234","workflow"),
             ("docs/notes.md","git@github.com:Before-Labs/r.git","repository"),
+            ("README.md","ssh://git@ssh.github.com:443/Before-Labs/r.git","repository"),
+            ("README.md","https://redirect.github.com/Before-Labs/r/issues/1","repository"),
             ("README.md","https://before-labs.github.io/r","pages"),
             ("README.md","Visit before-labs.github.io","pages"),
             ("README.md","https://api.github.com/users/Before-Labs","api"),
@@ -57,6 +59,17 @@ class Rules(unittest.TestCase):
             (".github/workflows/test.yml","uses: ./before-labs/r@ref"),
             ("README.md","https://example.net/@before-labs"),
             ("README.md","https://github.com.evil.example/before-labs/r"),
+            ("README.md","ssh://git@ssh.github.com.evil.example:443/before-labs/r.git"),
+            ("README.md","ssh://git@ssh.github.com:22/before-labs/r.git"),
+            ("README.md","ssh://git@ssh.github.com:oops/before-labs/r.git"),
+            ("README.md","ssh://other@ssh.github.com:443/before-labs/r.git"),
+            ("README.md","https://ssh.github.com:443/before-labs/r.git"),
+            ("README.md","ssh://git@ssh.github.com:443/before-labs-other/r.git"),
+            ("README.md","ssh://git@ssh.github.com:443/before-labs"),
+            ("README.md","https://redirect.github.com.evil.example/before-labs/r/issues/1"),
+            ("README.md","https://redirect.github.com/new/r?url=https://github.com/before-labs/r"),
+            ("README.md","https://redirect.github.com/before-labs-other/r/issues/1"),
+            ("README.md","ssh://git@redirect.github.com/before-labs/r.git"),
             ("README.md","https://example.test/https://github.com/before-labs/r"),
             ("README.md","https://github.com/new/r?url=https://github.com/before-labs/r"),
             ("README.md","https://github.com/before-labs-x/r"),
@@ -123,6 +136,18 @@ class Integration(unittest.TestCase):
         self.assertEqual(found[0]["line"],2)
         self.assertEqual(json.loads(raw)["repositories"][0]["skipped"]["config-include-not-read"],1)
         self.assertTrue(all(hashlib.sha256(p.read_bytes()).digest()==h for p,h in before.items()))
+    def test_ssh_https_port_and_redirect_host(self):
+        self.write("README.md", "ssh://git@ssh.github.com:443/before-labs/project.git\nhttps://redirect.github.com/before-labs/project/issues/1?private=SECRET_FIXTURE\n")
+        self.git("remote", "add", "private-remote-name", "ssh://git@ssh.github.com:443/before-labs/remote.git")
+        self.git("remote", "set-url", "--push", "private-remote-name", "ssh://git@ssh.github.com:443/before-labs/push.git")
+        raw = self.run_cli("--format", "json", want=1)
+        findings = json.loads(raw)["repositories"][0]["findings"]
+        self.assertEqual([(f["path"], f["category"], f["risk"]) for f in findings],
+            [("README.md", "repository", "redirect")] * 2 + [(".git/config", "remote", "redirect")] * 2)
+        for value in ("ssh.github.com", "redirect.github.com", "SECRET_FIXTURE", "private-remote-name", "remote.git", "push.git"):
+            self.assertNotIn(value, raw)
+        self.run_cli("--strict", "--fail-on", "broken", want=0)
+
     def test_no_findings_then_uncommitted_working_copy(self):
         self.write("README.md","clean")
         self.report(0)

@@ -2,7 +2,7 @@
 
 [![Tests (main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
-> **Development source 1.2.0 (unreleased)** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
+> **Development source 1.2.1 (unreleased)** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; the [earlier CI run](https://github.com/Nullary0/RenameRadar/actions/runs/52050407603) was cancelled on macOS.
 
 **Free, offline GitHub username rename checker.** Changed your username? Scan your local repositories for stale GitHub links, GitHub Actions references, CODEOWNERS entries and Git remotes before they cause problems.
 
@@ -91,7 +91,7 @@ Run this fictional example before scanning your own projects. It creates a tempo
 <summary>Text output (copyable)</summary>
 
 ```text
-RenameRadar 1.2.0 | example-old-username -> example-new-username
+RenameRadar 1.2.1 | example-old-username -> example-new-username
 Repo 1: 3 text files scanned; 5 findings.
   broken: 2 | identity: 1 | redirect: 2 | review: 0
   ".github/workflows/test.yml":5 [broken/workflow] Update the uses: owner; verify the action or workflow and preserve the intended ref.
@@ -124,7 +124,8 @@ This prints the tool version, Python version, OS family and the [RenameRadar Iss
 
 | Version | Changes |
 |---|---|
-| 1.2.0 (unreleased) | Expands browser coverage to nested composite-action manifests under `.github/actions/`, retaining all other hidden-path and privacy exclusions. |
+| 1.2.1 (unreleased) | Detects two documented GitHub repository-reference forms missed by earlier scanners. |
+| 1.2.0 (development) | Expands browser coverage to nested composite-action manifests under `.github/actions/`, retaining all other hidden-path and privacy exclusions. |
 | 1.1.2 (development) | Preserves keyboard focus when more browser findings are revealed. |
 | 1.1.1 (development) | Stops abandoned browser scans and prevents overlapping reads. |
 | 1.1.0 | Browser-local scanner and report downloads; existing CLI audit behavior retained. |
@@ -150,6 +151,6 @@ The browser edition processes selected files, with no server upload and no Git m
 
 ### Development workflow
 
-`dev` contains active implementation and tests. `beta` holds release candidates. `main` is the stable release branch. Use semantic versions, e.g. `v0.1.0-beta.1` for prereleases and `v0.1.0` for a verified stable version. Open focused pull requests and require supported-platform CI to pass before promoting a release. Experimental macOS testing is a separate manual workflow tracked in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
+`dev` contains active implementation and tests. `beta` holds release candidates. `main` is the stable release branch. Use semantic versions, e.g. `v0.1.0-beta.1` for prereleases and `v0.1.0` for a verified stable version. Open focused pull requests and require supported-platform CI to pass before promoting a release. Experimental macOS testing uses a separate manual workflow; closing [historical issue #1](https://github.com/Nullary0/RenameRadar/issues/1) did not establish a passing macOS run.
 
 Developed with AI assistance. MIT licensed; see LICENSE.
