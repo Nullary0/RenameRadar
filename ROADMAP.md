@@ -17,7 +17,8 @@ The 0.x releases are historical development milestones.
 
 ## In progress
 
-- v1.1.1 (unreleased): stop abandoned browser scans and prevent overlapping reads.
+- v1.1.2 (unreleased): retain keyboard focus on newly revealed browser findings.
+- v1.1.1 (development): stop abandoned browser scans and prevent overlapping reads.
 
 - Collect feedback on browser rules and folder-selection support.
 - macOS remains experimental and unverified. Follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1) for volunteer testing and a separate manual CI workflow.

@@ -43,3 +43,27 @@ test('UI serializes scans and abandons stale work after an input change',async()
  assert.deepEqual(reads,['one.md']);assert.equal(get('.primary').disabled,false);assert.equal(get('sample').disabled,false);
  assert.equal(get('status').textContent,'Ready when you are.');assert.equal(get('report').hidden,true);
 });
+
+test('show more moves focus to the first newly revealed finding',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const ids=new Map();let active=null;
+ function element(tag){return {tag,children:[],attributes:{},textContent:'',value:'',files:[],
+   addEventListener(){},append(...nodes){this.children.push(...nodes);},
+   replaceChildren(){if(this.children.includes(active))active=null;this.children=[];},
+   setAttribute(key,value){this.attributes[key]=value;},getAttribute(key){return this.attributes[key];},
+   focus(){active=this;}
+ };}
+ const get=id=>{if(!ids.has(id))ids.set(id,element(id));return ids.get(id);};
+ const ctx=vm.createContext({document:{getElementById:get,querySelector:get,createElement:element},RenameRadar:require('../docs/scanner.js'),chosen:[fixture('many.md','@old-labs\n'.repeat(85))]});
+ vm.runInContext(fs.readFileSync(require.resolve('../docs/app.js'),'utf8'),ctx);
+ await vm.runInContext(`selected=chosen; byId('old').value='old-labs'; byId('new').value='new-labs'; run()`,ctx);
+ const rows=get('findings');
+ for(const [previous,total] of [[40,80],[80,85]]){
+   const more=rows.children.at(-1);assert.equal(more.textContent,'Show more findings');
+   more.focus();more.onclick();
+   assert.equal(rows.children.filter(x=>x.tag==='article').length,total);
+   assert.equal(active,rows.children[previous]);
+   assert.equal(active.tabIndex,-1);
+ }
+ assert.equal(rows.children.at(-1).tag,'article');
+});

@@ -75,6 +75,21 @@ try:
         expect(page.locator('#report')).to_be_hidden()
         assert page.evaluate('readNames.length') == 1
         page.evaluate('restoreRead()')
+        # Keyboard pagination should focus the first newly shown row rather
+        # than leaving focus on the document body when the old button is removed.
+        page.locator('#old').fill('example-old-username')
+        page.locator('#files').set_input_files({'name':'many.md','mimeType':'text/plain',
+            'buffer':b'@example-old-username\n'*85})
+        page.locator('.primary').click()
+        expect(page.locator('#count')).to_have_text('85 findings')
+        for previous, total in ((40,80),(80,85)):
+            more=page.get_by_role('button',name='Show more findings')
+            more.focus()
+            more.press('Enter')
+            expect(page.locator('.hit')).to_have_count(total)
+            expect(page.locator('.hit').nth(previous)).to_be_focused()
+            expect(page.locator('.hit').nth(previous)).to_contain_text(f'many.md:{previous+1}')
+        expect(page.get_by_role('button',name='Show more findings')).to_have_count(0)
         page.set_viewport_size({'width':390,'height':844})
         page.locator('#sample').click()
         expect(page.locator('#count')).to_have_text('4 findings')

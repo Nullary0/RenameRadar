@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renameradar"
-version = "1.1.1"
+version = "1.1.2"
 description = "Offline, read-only audit of local GitHub username references"
 readme = "README.md"
 requires-python = ">=3.11"

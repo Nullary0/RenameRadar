@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.1 (unreleased)
+## 1.1.2 (unreleased)
+
+- Keeps keyboard focus on the first newly revealed browser finding when choosing Show more findings. CLI behavior and both report formats are unchanged.
+
+## 1.1.1 (development)
 
 - Stops abandoned browser scans when the selection or usernames change, and prevents overlapping file reads. The browser report format and CLI scan behavior are unchanged.
 - Corrects installation instructions to use the main branch or actual published releases instead of an uncreated tag.

@@ -11,7 +11,7 @@ import struct
 import sys
 from urllib.parse import urlsplit
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ISSUES_URL = "https://github.com/Nullary0/RenameRadar/issues"
 RISKS = ("broken", "identity", "redirect", "review")
 INTENTIONAL_SKIPS = {"excluded-type-or-name", "tracked-non-file", "binary"}

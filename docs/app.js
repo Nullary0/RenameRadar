@@ -51,6 +51,9 @@ function render(){
     const row=make('article','','hit'),title=make('div','');title.append(make('span',f.risk,'flag '+f.risk),make('strong',f.label));
     row.append(title,make('code',f.path+':'+f.line),make('p',f.suggestion));rows.append(row);
   }
-  if(pageSize<visible.length){const b=make('button','Show more findings');b.onclick=()=>{pageSize+=40;render();};rows.append(b);}
+  if(pageSize<visible.length){const b=make('button','Show more findings');b.onclick=()=>{
+    const firstNew=pageSize;pageSize+=40;render();
+    const next=rows.children[firstNew];next.tabIndex=-1;next.focus();
+  };rows.append(b);}
 }
 byId('export').onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='renameradar-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
