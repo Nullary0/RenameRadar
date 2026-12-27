@@ -113,4 +113,4 @@ Reads tracked, allowlisted UTF-8 working-tree files and direct local remote URLs
 
 `dev` contains active implementation and tests. `beta` holds tested release candidates. `main` is the stable release branch. Use semantic versions, e.g. `v0.1.0-beta.1` for prereleases and `v0.1.0` for a verified stable version. Open focused pull requests and require CI to pass before promoting a release.
 
-Developed with AI assistance, with maintainer review and testing required for releases. MIT licensed; see LICENSE.
+Developed with AI assistance. MIT licensed; see LICENSE.
