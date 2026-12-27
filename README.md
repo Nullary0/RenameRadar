@@ -1,10 +1,10 @@
-# RenameRadar
+# RenameRadar — GitHub Username Rename Checker
 
 [![Tests (main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
 > **CLI version 1.1.0** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
 
-**Changed your GitHub username? Find the links and references that still use your old one.**
+**Free, offline GitHub username rename checker.** Changed your username? Scan your local repositories for stale GitHub links, GitHub Actions references, CODEOWNERS entries and Git remotes before they cause problems.
 
 Some GitHub links redirect after a rename, while others break immediately or risk pointing to the next owner of your old name. RenameRadar shows you what to check first. It scans selected local Git repositories, but does not edit anything, send data to GitHub or require an API token.
 
@@ -29,11 +29,11 @@ You'll need [Python 3.11+](https://www.python.org/downloads/), [Git](https://git
 Open PowerShell on Windows or Terminal on Linux, then enter:
 
 ```sh
-git clone --branch v1.1.0 https://github.com/Nullary0/RenameRadar.git
+git clone https://github.com/Nullary0/RenameRadar.git
 cd RenameRadar
 ```
 
-This downloads the **v1.1.0 release** and enters its folder. Already downloaded? Open the release folder. To try the latest development changes instead, clone with `--branch dev` and follow that branch's README.
+This downloads the latest tested source on `main` and enters its folder. Already downloaded? Open the release folder. For tagged versions, see [Releases](https://github.com/Nullary0/RenameRadar/releases). To try development changes, clone with `--branch dev` and follow that branch's README.
 
 #### 2. Scan a project
 
@@ -56,9 +56,17 @@ Replace the example values with your own:
 - `--new example-new-username`: your **current GitHub account username**. This labels the report; no account changes.
 - `--repo "..."`: the **folder on your computer** containing the project you want to check (usually with a hidden .git folder). Use its actual path, not its GitHub address. Quotation marks handle spaces.
 
-These Linux commands may also work on macOS, but macOS support is not verified. The scanner runs directly without installing any packages. To download the whole release archive instead, use the [v1.1.0 release](https://github.com/Nullary0/RenameRadar/releases/tag/v1.1.0). It prints findings and suggestions; it never edits files.
+These Linux commands may also work on macOS, but macOS support is not verified. The scanner runs directly without installing any packages. To download the whole release archive instead, see the [tagged releases](https://github.com/Nullary0/RenameRadar/releases). It prints findings and suggestions; it never edits files.
 
 **[Read the full beginner's guide →](docs/usage.md)** for setup, all supported commands, optional installation, errors, exit statuses and a glossary.
+
+## What to check after changing your GitHub username
+
+- **Old profile and repository links:** GitHub redirects many repository URLs, but old profile links do not redirect, and repository redirects can stop working if a namespace is reused.
+- **GitHub Actions and CODEOWNERS:** check workflow owner references and ownership entries, not just Markdown links.
+- **Local Git remotes:** inspect the configured fetch and push URLs, and update them only after verifying the intended destination.
+
+Read [GitHub's username change guidance](https://docs.github.com/en/account-and-profile/concepts/username-changes) for platform behavior. RenameRadar helps find references to review; it does not check whether a proposed username is available, contact GitHub, or repair repositories automatically.
 
 ## See it in action
 
