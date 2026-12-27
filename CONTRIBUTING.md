@@ -1,6 +1,6 @@
 # Contributing to RenameRadar
 
-Run the test suite with Python 3.9+ and Git:
+Run the test suite with Python 3.11+ and Git:
 
 ```sh
 python -m unittest discover -s tests -v

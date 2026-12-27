@@ -6,7 +6,7 @@ RenameRadar is a local, read-only command-line auditor. It inspects selected Git
 
 ### Try it
 
-Python 3.9+; no pip install. Git is only needed to create test fixtures.
+Python 3.11+; no pip install. Git is only needed to create test fixtures.
 
 ```sh
 python renameradar.py --old before-labs --new after-labs --repo .

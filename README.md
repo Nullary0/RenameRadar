@@ -1,6 +1,6 @@
 # RenameRadar
 
-[![Tests (dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
+[![Tests (dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
 > Development preview: v0.1.0 is under test on `dev`. Stable releases will be tagged from `main`.
 
@@ -12,7 +12,7 @@ No token. No network. No GitHub API calls. No edits. Python standard library onl
 
 ## Quick start
 
-Requirements: Python 3.9+ and a local Git checkout. Download or clone this project and run:
+Requirements: Python 3.11+ and a local Git checkout. Download or clone this project and run:
 
 ```sh
 python renameradar.py --old before-labs --new after-labs --repo /path/to/checkout
