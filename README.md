@@ -2,7 +2,7 @@
 
 [![Tests (dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
-> Development preview: v0.1.0 is under test on `dev`. Stable releases will be tagged from `main`.
+> Development preview: v0.2.0 is a development candidate on `dev`. Stable releases will be tagged from `main`.
 
 **Find stale GitHub username references in your local repositories. Before redirects fail.**
 
@@ -18,7 +18,14 @@ Requirements: Python 3.11+ and a local Git checkout. Download or clone this proj
 python renameradar.py --old before-labs --new after-labs --repo /path/to/checkout
 ```
 
-On Windows, use `py -3` if needed.
+On Windows, use `py -3` if needed. Omit `--repo` to scan the current checkout root.
+
+Optional install from the project directory (no runtime dependencies):
+
+```sh
+python -m pip install .
+renameradar --old before-labs --new after-labs --repo /path/to/checkout
+```
 
 **Try a real, temporary sample repository** (Git required to generate the sample):
 
@@ -32,13 +39,15 @@ python examples/demo.py
 <summary>Text output (copyable)</summary>
 
 ```text
-RenameRadar 0.1.0 | before-labs -> after-labs
+RenameRadar 0.2.0 | before-labs -> after-labs
 Repo 1: 3 text files scanned; 5 findings.
-  ".github/CODEOWNERS":1 [identity/codeowners] Update the owner entry and confirm the new account has write access.
+  broken: 2 | identity: 1 | redirect: 2 | review: 0
   ".github/workflows/test.yml":5 [broken/workflow] Update the uses: owner; verify the action or workflow and preserve the intended ref.
   "README.md":1 [broken/profile] Update the profile URL; the old profile does not redirect.
+  ".github/CODEOWNERS":1 [identity/codeowners] Update the owner entry and confirm the new account has write access.
   "README.md":2 [redirect/repository] Update the repository owner; redirects can be superseded.
   ".git/config":7 [redirect/remote] Review and update this fetch/push URL before the old namespace is reused.
+Exit status: 1
 ```
 
 </details>
@@ -56,7 +65,16 @@ python renameradar.py --old before-labs --new after-labs --repo ../shop --repo .
 | Redirect | Repository links, Git/SSH references, fetch and push remotes |
 | Review | API, download, Pages, package, noreply and exact repository literals |
 
-Exit status: **0** no findings in scanned scope; **1** findings; **2** invalid invocation or incomplete audit. Review skipped counts even on exit 0.
+## Fail on incomplete coverage
+
+```sh
+renameradar --old before-labs --new after-labs --strict --format json
+```
+
+Use `--color always` for ANSI output or `--color never` for plain text. Auto mode detects a terminal, honors `NO_COLOR`, and falls back to plain text on legacy Windows. JSON stays plain. CI covers Linux, Windows and macOS.
+
+Exit status: **0** no findings within the covered scope; **1** findings; **2** invalid invocation or fatal scan error. With `--strict`, uncertain skipped input also returns 2, even if findings exist. Intentional exclusions and binary files are not treated as errors. Review coverage diagnostics and skip counts in either mode.
+
 
 ## Scope
 

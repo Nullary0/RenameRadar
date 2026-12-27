@@ -9,7 +9,8 @@ def main():
     script = Path(__file__).resolve().parents[1] / "renameradar.py"
     env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
     with tempfile.TemporaryDirectory(prefix="renameradar-demo-") as directory:
-        root = Path(directory)
+        root = Path(directory).resolve()
+        directory = str(root)
         def git(*args):
             subprocess.run(["git", "-C", directory, *args], env=env, check=True)
         git("init", "-q", "--template=")

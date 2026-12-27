@@ -11,7 +11,21 @@ import struct
 import sys
 from urllib.parse import urlsplit
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+RISKS = ("broken", "identity", "redirect", "review")
+INTENTIONAL_SKIPS = {"excluded-type-or-name", "tracked-non-file", "binary"}
+PALETTE = {"broken":"91", "identity":"93", "redirect":"96", "review":"95", "heading":"1", "muted":"90"}
+
+def color_enabled(mode):
+    if mode == "always":
+        return True
+    if mode == "never" or "NO_COLOR" in os.environ or not sys.stdout.isatty() or os.environ.get("TERM") == "dumb":
+        return False
+    if os.name == "nt":
+        # Conservative ANSI detection: leave classic console output plain.
+        return bool(os.environ.get("WT_SESSION") or os.environ.get("ANSICON") or
+                    os.environ.get("ConEmuANSI") == "ON")
+    return True
 INDEX_LIMIT = 16 * 1024 * 1024
 FILE_LIMIT = 1024 * 1024
 BUDGET = 64 * FILE_LIMIT
@@ -255,8 +269,11 @@ def audit(root, number, detector):
         entries = paths_from_index(index)
         budget = BUDGET
         for raw, mode, stage in sorted(entries):
-            if stage or mode not in (0o100644,0o100755):
-                skipped["non-file-or-conflict"] += 1
+            if stage:
+                skipped["index-conflict"] += 1
+                continue
+            if mode not in (0o100644,0o100755):
+                skipped["tracked-non-file"] += 1
                 continue
             try:
                 path = raw.decode("utf8")
@@ -274,6 +291,9 @@ def audit(root, number, detector):
                 skipped[err.args[0] if isinstance(err,AuditError) else "missing-or-inaccessible"] += 1
                 continue
             budget -= len(data)
+            if data.startswith((b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")):
+                skipped["non-utf8-text"] += 1
+                continue
             if b"\0" in data:
                 skipped["binary"] += 1
                 continue
@@ -318,40 +338,64 @@ def audit(root, number, detector):
                     token = TOKEN.match(value)
                     if token and detector.url(token.group()) == "repository":
                         hit(".git/config",idx,"remote")
-    except (OSError, UnicodeError, AuditError) as err:
+                    elif not token:
+                        skipped["config-remote-url-not-parsed"] += 1
+            elif re.match(r"worktreeConfig\s*=\s*(?:true|yes|on|1)\b",line,re.I):
+                skipped["config-worktree-not-read"] += 1
+    except (OSError, ValueError, AuditError) as err:
         result["errors"].append(str(err) if isinstance(err,AuditError) else "unavailable-or-invalid-metadata")
     result["skipped"] = dict(sorted(skipped.items()))
+    result["uncertain_skips"] = {k:v for k,v in result["skipped"].items() if k not in INTENTIONAL_SKIPS}
+    result["coverage_incomplete"] = bool(result["errors"] or result["uncertain_skips"])
     return result
 
+class SafeParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse's default diagnostics may echo malformed arguments verbatim.
+        super().error("invalid arguments; use --help for valid options and username syntax")
+
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__)
+    p = SafeParser(description=__doc__,prog="renameradar",allow_abbrev=False)
     p.add_argument("--version",action="version",version="RenameRadar "+VERSION)
-    p.add_argument("--old", required=True, help="Previous GitHub username")
+    p.add_argument("--old", required=True, help="Previous GitHub username (1-39 ASCII letters/digits or interior hyphens)")
     p.add_argument("--new", required=True, help="Current GitHub username (for reporting only)")
-    p.add_argument("--repo", required=True, action="append", help="Local checkout root; repeat for additional checkouts")
+    p.add_argument("--repo", action="append", help="Local checkout root (default: current directory); repeat for additional checkouts")
+    p.add_argument("--strict", action="store_true", help="Exit 2 if potentially relevant input could not be inspected")
     p.add_argument("--format",choices=("text","json"),default="text")
+    p.add_argument("--color",choices=("auto","always","never"),default="auto", help="Terminal colors (default: auto; JSON is always plain)")
     args = p.parse_args(argv)
     if not all(re.fullmatch(NAME, x, re.ASCII) for x in (args.old,args.new)) or args.old.lower() == args.new.lower():
         p.error("provide two different GitHub usernames (1-39 ASCII letters/digits or interior hyphens)")
-    if len(args.repo)>20:
+    selected = args.repo or ["."]
+    if len(selected)>20:
         p.error("select up to 20 repositories per run")
     d = Detector(args.old)
-    repos = [audit(path,i,d) for i,path in enumerate(args.repo,1)]
-    report = dict(version=VERSION,schema_version=1, old=args.old,new=args.new,repositories=repos)
+    repos = [audit(path,i,d) for i,path in enumerate(selected,1)]
+    status = 2 if any(r["errors"] or (args.strict and r["coverage_incomplete"]) for r in repos) else int(any(r["findings"] for r in repos))
+    report = dict(version=VERSION,schema_version=2, old=args.old,new=args.new,repositories=repos,strict=args.strict,exit_status=status)
     if args.format == "json":
         print(json.dumps(report,indent=2,ensure_ascii=True))
     else:
-        print(f"RenameRadar {VERSION} | {args.old} -> {args.new}")
+        enabled = color_enabled(args.color)
+        def paint(content, tone):
+            return f"\x1b[{PALETTE[tone]}m{content}\x1b[0m" if enabled else content
+        print(paint(f"RenameRadar {VERSION} | {args.old} -> {args.new}", "heading"))
         for repo in repos:
-            print(f"Repo {repo['repository']}: {repo['scanned_files']} text files scanned; {len(repo['findings'])} findings.")
-            for f in repo["findings"]:
+            print(paint(f"Repo {repo['repository']}: {repo['scanned_files']} text files scanned; {len(repo['findings'])} findings.", "heading"))
+            counts = collections.Counter(f["risk"] for f in repo["findings"])
+            print("  " + " | ".join(paint(f"{r}: {counts[r]}", r) for r in RISKS))
+            for f in sorted(repo["findings"],key=lambda f:RISKS.index(f["risk"])):
                 # ASCII-escaped filenames prevent terminal control-character injection.
-                print(f"  {json.dumps(f['path'])}:{f['line']} [{f['risk']}/{f['category']}] {f['suggestion']}")
+                label = paint(f"[{f['risk']}/{f['category']}]",f["risk"])
+                print(f"  {json.dumps(f['path'])}:{f['line']} {label} {f['suggestion']}")
             if repo["skipped"]:
-                print("  Skipped:",json.dumps(repo["skipped"],sort_keys=True))
+                print(paint("  Skipped:","muted"),json.dumps(repo["skipped"],sort_keys=True))
+            if repo["uncertain_skips"]:
+                print(paint("  Coverage incomplete:","identity"),json.dumps(repo["uncertain_skips"],sort_keys=True))
             if repo["errors"]:
-                print("  Incomplete:",", ".join(repo["errors"]))
-    return 2 if any(r["errors"] for r in repos) else int(any(r["findings"] for r in repos))
+                print(paint("  Incomplete:","broken"),", ".join(repo["errors"]))
+        print(paint(f"Exit status: {status}" + (" (strict)" if args.strict else ""), "broken" if status == 2 else "identity" if status == 1 else "heading"))
+    return status
 
 if __name__ == "__main__":
     raise SystemExit(main())

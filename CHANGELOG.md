@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Default to the current checkout when no repository path is supplied.
+- Strict coverage mode for CI; distinguish intentional exclusions from potentially relevant skipped input.
+- Risk-prioritized text output with severity counts and exit status; JSON schema 2 exposes coverage and exit status explicitly.
+- Color-coded terminal output with plain/auto/always modes, and macOS CI coverage.
+- Optional installable CLI with no runtime dependencies; retain direct script invocation.
+- Do not echo malformed command-line arguments in parser errors.
+
 ## 0.1.0
 
 Initial development milestone.

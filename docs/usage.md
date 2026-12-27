@@ -6,14 +6,14 @@ RenameRadar is a local, read-only command-line auditor. It inspects selected Git
 
 ### Try it
 
-Python 3.11+; no pip install. Git is only needed to create test fixtures.
+Python 3.11+; no install required. Git is only needed to create test fixtures. An optional installed command is available via `python -m pip install .` (build tooling may be fetched, but there are no runtime dependencies). Run `renameradar --help` afterward.
 
 ```sh
 python renameradar.py --old before-labs --new after-labs --repo .
 python renameradar.py --old before-labs --new after-labs --repo ../shop --repo ../docs --format json
 ```
 
-On Windows use `py -3` if `python` is unavailable. Point `--repo` at a checkout root, not its URL. `--new` labels the report, not a verified destination.
+On Windows use `py -3` if `python` is unavailable. Point `--repo` at a checkout root, not its URL. If omitted, only the current directory is inspected as a checkout root; no recursive repository discovery or parent-directory searching is performed. `--new` labels the report, not a verified destination.
 
 For a workflow containing `- uses: before-labs/build@v2`, a finding looks like this:
 
@@ -38,7 +38,9 @@ Text and schema-versioned JSON identify the repository by its **argument number*
 
 - **0:** No findings in the supported, scanned scope.
 - **1:** Findings in that scope.
-- **2:** Invalid invocation or an incomplete repository scan (e.g. unsupported index or overall scan limit). JSON reports may contain partial findings.
+- **2:** Invalid invocation or fatal scan error (e.g. unsupported index or overall scan limit). In strict mode (`--strict`), this also includes potentially relevant input that could not be inspected. This takes precedence over findings. JSON reports may contain partial findings.
+- Strict mode does not treat intentional scope exclusions (excluded filename/type/vendor directories, tracked symlinks/submodules, binary files) as failures. Oversized files, inaccessible files, index conflicts, unsupported encodings, overly long lines and unresolved config constructs contribute to incomplete coverage. Strict mode is conservative, not a proof of comprehensive coverage.
+- Use `--color auto|always|never` to control terminal colors. Auto respects `NO_COLOR`, terminal capability and redirected stdout; JSON never emits ANSI. Text lists findings by risk priority (broken, identity, redirect, review), with counts per repository and final exit status. JSON retains deterministic original order. Schema version 2 retains the earlier fields and adds top-level `strict` and `exit_status`, plus per-repository `coverage_incomplete` (boolean) and `uncertain_skips` (a subset of `skipped`).
 - Always check skipped counts. Exit 0 is not a promise that every file or service was inspected. Each count is a reason for reduced coverage, not a finding; excluded files, oversized files and unsupported constructs may contain additional references.
 
 ### Scope & privacy
@@ -55,9 +57,9 @@ Per checkout: max 10,000 index entries, 16 MiB index, 1 MiB per file, 64 MiB tot
 python -m unittest discover -s tests -v
 ```
 
-Tests use fictional names and temporary repositories. Linux/Windows CI is configured. This prototype was developed with AI assistance; release maintainers should review the code, rules and license before publishing. See the repository LICENSE.
+Tests use fictional names and temporary repositories. Linux/Windows/macOS CI is configured. This prototype was developed with AI assistance; release maintainers should review the code, rules and license before publishing. See the repository LICENSE.
 
-**Versioning:** first development milestone 0.1.0; release status and Git tags are determined by the maintainer.
+**Versioning:** 0.2.0 development milestone; release status and Git tags are determined by the maintainer.
 
 **Rule references:** [Username changes](https://docs.github.com/en/account-and-profile/concepts/username-changes) · [Username reference](https://docs.github.com/en/account-and-profile/reference/username-reference) · [Actions and reusable workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions) · [Git index format](https://git-scm.com/docs/gitformat-index).
 

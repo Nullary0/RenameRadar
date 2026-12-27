@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import renameradar as rr
@@ -81,7 +82,7 @@ class Integration(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root=Path(self.tmp.name)/"repo"
+        self.root=Path(self.tmp.name).resolve()/"repo"
         self.root.mkdir()
         self.env = dict(os.environ,GIT_CONFIG_GLOBAL=os.devnull,GIT_CONFIG_NOSYSTEM="1")
         self.git("init","-q","--template=")
@@ -135,7 +136,7 @@ class Integration(unittest.TestCase):
             with self.subTest(ver=ver):
                 self.assertEqual(2,len(self.report()["findings"]))
     def test_sha256_index(self):
-        self.root=Path(self.tmp.name)/"sha256"
+        self.root=Path(self.tmp.name).resolve()/"sha256"
         self.root.mkdir()
         try:
             self.git("init","-q","--template=","--object-format=sha256")
@@ -181,6 +182,83 @@ class Integration(unittest.TestCase):
         (self.root/"a.md").unlink()
         (self.root/"a.md").symlink_to(outside/"README.md")
         self.assertFalse(self.report(0)["findings"])
+    def test_default_current_checkout(self):
+        self.write("README.md","@before-labs")
+        run = subprocess.run([sys.executable,str(SCRIPT),"--old",OLD,"--new",NEW,"--format","json"],
+                             cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(run.returncode,1)
+        self.assertEqual(json.loads(run.stdout)["repositories"][0]["findings"][0]["category"],"mention")
+
+    def test_strict_only_uncertain_skips(self):
+        self.write("README.md","clean")
+        self.write("credentials.json","secret")
+        self.write("binary.txt",b"\0")
+        r = json.loads(self.run_cli("--strict","--format","json",want=0))
+        self.assertEqual(r["schema_version"],2)
+        self.assertTrue(r["strict"])
+        self.assertEqual(r["exit_status"],0)
+        self.assertFalse(r["repositories"][0]["coverage_incomplete"])
+        self.write("oversize.md",b"a"*(rr.FILE_LIMIT+1))
+        self.write("too-long.md","x"*8193)
+        self.write("utf16.txt","abc".encode("utf-16"))
+        self.write("removed.md","clean")
+        (self.root/"removed.md").unlink()
+        normal = json.loads(self.run_cli("--format","json",want=0))
+        strict = json.loads(self.run_cli("--strict","--format","json",want=2))
+        expected = {"oversize":1,"long-line":1,"non-utf8-text":1,"missing-or-inaccessible":1}
+        for report in (normal, strict):
+            self.assertTrue(report["repositories"][0]["coverage_incomplete"])
+            self.assertEqual(report["repositories"][0]["uncertain_skips"],expected)
+        self.assertEqual(strict["exit_status"],2)
+        self.assertEqual(normal["exit_status"],0)
+        self.write("README.md","@before-labs",False)
+        self.run_cli("--strict",want=2)
+        self.run_cli(want=1)
+
+    def test_strict_config_directives(self):
+        self.write("README.md","clean")
+        with (self.root/".git"/"config").open("a") as f:
+            f.write('[include]\n path = secret.cfg\n')
+            f.write('[remote "private"]\n url = alias:before-labs/project\n')
+        report = json.loads(self.run_cli("--strict","--format","json",want=2))
+        self.assertEqual(report["repositories"][0]["uncertain_skips"],
+                         {"config-include-not-read":1,"config-remote-url-not-parsed":1})
+        self.assertNotIn("secret.cfg", json.dumps(report))
+
+    def test_text_prioritizes_breakage(self):
+        self.write("README.md","@before-labs\nhttps://github.com/before-labs\n")
+        out = self.run_cli(want=1)
+        self.assertIn("broken: 1 | identity: 1 | redirect: 0 | review: 0",out)
+        self.assertLess(out.index("[broken/profile]"),out.index("[identity/mention]"))
+        self.assertIn("Exit status: 1",out)
+
+    def test_argument_errors_do_not_echo_raw_values(self):
+        marker = "sensitive-private-raw-value"
+        for args in (["--format",marker], [marker], ["--new",marker+"!"]):
+            run = subprocess.run([sys.executable,str(SCRIPT),"--old",OLD,"--new",NEW,*args],capture_output=True,text=True)
+            self.assertEqual(run.returncode,2)
+            self.assertNotIn(marker,run.stdout+run.stderr)
+
+    def test_colors_and_plain_output(self):
+        self.write("README.md","https://github.com/before-labs")
+        for args in (["--color","auto"],["--color","never"],["--format","json","--color","always"]):
+            self.assertNotIn(chr(27),self.run_cli(*args,want=1))
+        colored = self.run_cli("--color","always",want=1)
+        self.assertIn(chr(27)+"[91m[broken/profile]",colored)
+        with patch.dict(os.environ, {"NO_COLOR":"1"}), patch.object(sys.stdout,"isatty",return_value=True):
+            self.assertFalse(rr.color_enabled("auto"))
+            self.assertTrue(rr.color_enabled("always"))
+        with patch.dict(os.environ, {"TERM":"dumb"},clear=True), patch.object(sys.stdout,"isatty",return_value=True):
+            self.assertFalse(rr.color_enabled("auto"))
+
+    @unittest.skipIf(os.name=="nt","control characters not allowed in Windows filenames")
+    def test_terminal_filename_escape(self):
+        filename = "malicious"+chr(27)+"[31m.md"
+        self.write(filename,"@before-labs")
+        text = self.run_cli("--color","never",want=1)
+        self.assertNotIn(chr(27), text)
+        self.assertIn(r"malicious\u001b[31m.md",text)
+
     def test_invalid_args(self):
         self.run_cli("--new",OLD,want=2)
     def test_multiple_repositories(self):
