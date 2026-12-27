@@ -39,11 +39,6 @@ try:
         (repo/'.github/workflows/test.yml').write_text('steps:\n- uses: example-old-username/build@v2')
         (repo/'README.md').write_text('https://github.com/example-old-username/tool?private=SECRET_FIXTURE')
         (repo/'credentials.json').write_text('EXCLUDED')
-        page.locator('#folder').set_input_files(repo)
-        page.locator('.primary').click()
-        expect(page.locator('#count')).to_have_text('2 findings')
-        expect(page.locator('#status')).to_contain_text('1 excluded')
-        expect(page.locator('.hit').first).to_contain_text('.github/workflows/test.yml:2')
         # Real folder selection: nested composite manifests are allowed, but
         # neighboring .github files and hidden/secret/vendor children are not.
         action_paths = [
@@ -63,11 +58,12 @@ try:
             target = repo/path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text('runs:\n  using: composite\n  steps:\n    - uses: example-old-username/build@v2\n')
-        page.locator('#folder').set_input_files([])
         page.locator('#folder').set_input_files(repo)
         page.locator('.primary').click()
         expect(page.locator('#count')).to_have_text('4 findings')
         expect(page.locator('#status')).to_contain_text('8 excluded')
+        expect(page.locator('.hit').filter(has_text='.github/workflows/test.yml:2')).to_have_count(1)
+        expect(page.locator('.hit').filter(has_text='README.md:1')).to_have_count(1)
         for path in action_paths:
             expect(page.locator('.hit').filter(has_text=path+':4')).to_have_count(1)
         with page.expect_download() as downloaded:
