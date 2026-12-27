@@ -6,6 +6,8 @@ RenameRadar is a local, read-only command-line auditor. It inspects selected Git
 
 ## Before you begin
 
+Version 1.0.0 targets Linux and Windows; the release CI matrix covers Python 3.11 and 3.13. macOS remains experimental, with verification pending in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1). macOS command examples are for volunteer testing, not verified support.
+
 First follow the [README quick start](../README.md) to download RenameRadar and run the synthetic demo. 
 
 **Windows PowerShell:** open PowerShell from the Start menu; enter the commands below separately. If `py -3` is unavailable and `python --version` shows Python 3.11+, use `python` instead.
@@ -13,7 +15,7 @@ First follow the [README quick start](../README.md) to download RenameRadar and 
 ```powershell
 py -3 --version
 git --version
-git clone --branch dev https://github.com/Nullary0/RenameRadar.git
+git clone --branch v1.0.0 https://github.com/Nullary0/RenameRadar.git
 cd RenameRadar
 py -3 examples/demo.py
 ```
@@ -23,12 +25,12 @@ py -3 examples/demo.py
 ```sh
 python3 --version
 git --version
-git clone --branch dev https://github.com/Nullary0/RenameRadar.git
+git clone --branch v1.0.0 https://github.com/Nullary0/RenameRadar.git
 cd RenameRadar
 python3 examples/demo.py
 ```
 
-These download the development version. For the stable branch use `git clone https://github.com/Nullary0/RenameRadar.git` instead and follow its README. If already downloaded, skip cloning and use `cd` to enter your existing RenameRadar folder. Both demo commands create a fictional temporary Git repository and clean it up. The example report displays exit status 1 because it intentionally finds old references, but the successful demo wrapper itself exits 0.
+These download the v1.0.0 release once its tag is published. To try the latest development changes use `git clone --branch dev https://github.com/Nullary0/RenameRadar.git` instead and follow that branch's README. If already downloaded, skip cloning and use `cd` to enter your existing RenameRadar folder. Both demo commands create a fictional temporary Git repository and clean it up. The example report displays exit status 1 because it intentionally finds old references, but the successful demo wrapper itself exits 0.
 
 Then run the scan command matching your OS from the README. Replace the three example values with your real previous GitHub username, current username, and local project folder. Use the actual path to a directory with a hidden .git folder, not a GitHub URL. You do not need to install RenameRadar to scan. Requirements: Python 3.11+, Git for downloading or generating the demo, and at least one standard local Git checkout to audit.
 
@@ -154,9 +156,9 @@ Per checkout: max 10,000 index entries, 16 MiB index, 1 MiB per file, 64 MiB tot
 python -m unittest discover -s tests -v
 ```
 
-Tests use fictional names and temporary repositories. Linux/Windows/macOS CI is configured. This prototype was developed with AI assistance; release maintainers should review the code, rules and license before publishing. See the repository LICENSE.
+Tests use fictional names and temporary repositories. Linux and Windows CI is the release gate; experimental macOS checks use a separate manually triggered workflow. A cancelled runner is not a pass. This tool was developed with AI assistance. See the repository LICENSE.
 
-**Versioning:** 0.4.0 development milestone; release status and Git tags are determined by the maintainer.
+**Versioning:** 1.0.0 release baseline; audit JSON schema 2 and its existing exit codes are unchanged.
 
 **Rule references:** [Username changes](https://docs.github.com/en/account-and-profile/concepts/username-changes) · [Username reference](https://docs.github.com/en/account-and-profile/reference/username-reference) · [Actions and reusable workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions) · [Git index format](https://git-scm.com/docs/gitformat-index).
 

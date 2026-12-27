@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Nullary0/RenameRadar/security/advisories
+    about: Do not include security vulnerabilities or sensitive information in public issues.
+  - name: Read the documentation
+    url: https://github.com/Nullary0/RenameRadar/blob/dev/docs/usage.md
+    about: Check the command reference, troubleshooting, and supported scan scope.

@@ -1,8 +1,8 @@
 # RenameRadar
 
-[![Tests (dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=dev)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
+[![Tests (main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
-> Development preview: v0.4.0 is a development candidate on `dev`. Stable versions are tagged from `main`.
+> **Version 1.0.0** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
 
 **Changed your GitHub username? Find the links and references that still use your old one.**
 
@@ -14,14 +14,14 @@ You'll need [Python 3.11+](https://www.python.org/downloads/), [Git](https://git
 
 ### 1. Download RenameRadar
 
-Open PowerShell on Windows or Terminal on Linux/macOS, then enter:
+Open PowerShell on Windows or Terminal on Linux, then enter:
 
 ```sh
-git clone --branch dev https://github.com/Nullary0/RenameRadar.git
+git clone --branch v1.0.0 https://github.com/Nullary0/RenameRadar.git
 cd RenameRadar
 ```
 
-This downloads the **development version** and enters its folder. For the stable branch, clone without `--branch dev` and follow that version's README. Already downloaded? Just open its folder.
+This downloads the **v1.0.0 release** once its tag is published and enters its folder. Already downloaded? Open the release folder. To try the latest development changes instead, clone with `--branch dev` and follow that branch's README.
 
 ### 2. Scan a project
 
@@ -31,7 +31,7 @@ This downloads the **development version** and enters its folder. For the stable
 py -3 renameradar.py --old example-old-username --new example-new-username --repo "C:\Users\you\Projects\my-app"
 ```
 
-**Linux / macOS**
+**Linux**
 
 ```sh
 python3 renameradar.py --old example-old-username --new example-new-username --repo "$HOME/projects/my-app"
@@ -44,16 +44,26 @@ Replace the example values with your own:
 - `--new example-new-username`: your **current GitHub account username**. This labels the report; no account changes.
 - `--repo "..."`: the **folder on your computer** containing the project you want to check (usually with a hidden .git folder). Use its actual path, not its GitHub address. Quotation marks handle spaces.
 
-The scanner runs directly without installing any packages. It prints findings and suggestions; it never edits files.
+These Linux commands may also work on macOS, but macOS support is not verified. The scanner runs directly without installing any packages. It prints findings and suggestions; it never edits files.
 
 **[Read the full beginner's guide →](docs/usage.md)** for setup, all supported commands, optional installation, errors, exit statuses and a glossary.
+
+## See it in action
+
+A real v0.4.0 run on a fictional local repository: five stale references found, manually corrected, then zero findings on a second scan. RenameRadar doesn't modify files automatically. The same audit behavior is retained in v1.0.0.
+
+![Actual v0.4.0 terminal output before and after manually correcting stale references](docs/terminal-demo.gif)
+
+## A personal note
+
+This is my first public tool repository. RenameRadar started with a real problem I encountered after changing my GitHub username. I built the initial prototype and improvements in one focused development session, with AI-assisted development and testing. I chose to keep each milestone in the commit history so you can follow the progress rather than only see the finished code. That's why the early updates are so close together.
 
 ## Try a sample
 
 Run this fictional example before scanning your own projects. It creates a temporary repository, runs the actual scanner and cleans up afterward.
 
 - Windows: `py -3 examples/demo.py`
-- Linux/macOS: `python3 examples/demo.py`
+- Linux (macOS unverified): `python3 examples/demo.py`
 
 ![Terminal report from the included demo](docs/demo.svg)
 
@@ -61,7 +71,7 @@ Run this fictional example before scanning your own projects. It creates a tempo
 <summary>Text output (copyable)</summary>
 
 ```text
-RenameRadar 0.4.0 | example-old-username -> example-new-username
+RenameRadar 1.0.0 | example-old-username -> example-new-username
 Repo 1: 3 text files scanned; 5 findings.
   broken: 2 | identity: 1 | redirect: 2 | review: 0
   ".github/workflows/test.yml":5 [broken/workflow] Update the uses: owner; verify the action or workflow and preserve the intended ref.
@@ -94,9 +104,10 @@ This prints the tool version, Python version, OS family and the [RenameRadar Iss
 
 | Version | Changes |
 |---|---|
+| 1.0.0 | Linux and Windows release baseline; CLI/JSON schema 2 retained; macOS experimental and pending verification. |
 | 0.4.0 | Beginner-friendly first run and complete command reference, local privacy-safe bug-report command. |
 | 0.3.0 | Configurable failure threshold; report every finding while choosing which risks fail CI. |
-| 0.2.0 | Optional installed CLI, strict coverage checks, current-checkout default, severity counts, terminal colors, and macOS CI. |
+| 0.2.0 | Optional installed CLI, strict coverage checks, current-checkout default, severity counts, terminal colors, and experimental macOS CI setup. |
 | 0.1.0 | Initial offline Git index and remote audit, safe text/JSON reports, rule categories, and synthetic tests. |
 
 See the [full changelog](CHANGELOG.md). Development versions are not automatically stable releases.
@@ -107,10 +118,13 @@ Reads tracked, allowlisted UTF-8 working-tree files and direct local remote URLs
 
 - [Usage, rule references and limits](docs/usage.md)
 - [Contributing and running tests](CONTRIBUTING.md)
+- [Roadmap](ROADMAP.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
 - [Changelog](CHANGELOG.md)
 
 ### Development workflow
 
-`dev` contains active implementation and tests. `beta` holds tested release candidates. `main` is the stable release branch. Use semantic versions, e.g. `v0.1.0-beta.1` for prereleases and `v0.1.0` for a verified stable version. Open focused pull requests and require CI to pass before promoting a release.
+`dev` contains active implementation and tests. `beta` holds release candidates. `main` is the stable release branch. Use semantic versions, e.g. `v0.1.0-beta.1` for prereleases and `v0.1.0` for a verified stable version. Open focused pull requests and require supported-platform CI to pass before promoting a release. Experimental macOS testing is a separate manual workflow tracked in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
 
 Developed with AI assistance. MIT licensed; see LICENSE.

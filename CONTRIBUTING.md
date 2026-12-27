@@ -1,16 +1,45 @@
 # Contributing to RenameRadar
 
-Run the test suite with Python 3.11+ and Git:
+Thanks for considering a contribution. Small, focused fixes, documentation improvements and well-described bug reports are welcome. Read the [code of conduct](CODE_OF_CONDUCT.md) first.
+
+## 1. Find something to improve
+
+Check [open issues](https://github.com/Nullary0/RenameRadar/issues) and the [roadmap](ROADMAP.md). For bigger changes, discuss the idea in an issue before writing code. For regular bugs, use the diagnostic command and a fictional reproduction described in the development branch's README. Do not upload real repository contents, private paths, usernames, or credentials. Report vulnerabilities through [SECURITY.md](SECURITY.md), not public issues.
+
+## 2. Get the code
+
+Fork the repository. Open a terminal, clone your fork, then create a change branch from upstream `dev`. Replace YOUR-USERNAME with your GitHub username:
 
 ```sh
-python -m unittest discover -s tests -v
-python examples/demo.py
+git clone https://github.com/YOUR-USERNAME/RenameRadar.git
+cd RenameRadar
+git remote add upstream https://github.com/Nullary0/RenameRadar.git
+git fetch upstream dev
+git switch -c my-change upstream/dev
 ```
 
-Keep rules small and explicit. Use synthetic account names and temporary repositories; never commit personal emails, credentials, private paths or real user reports. A new rule should include a positive case, a nearby false positive and, where possible, a reference to official documentation. Mark ambiguous matches as review, not confirmed failures.
+You need Python 3.11+ and Git. No runtime third-party packages are required. Follow the [development quick start](https://github.com/Nullary0/RenameRadar/tree/dev#quick-start) to try the scanner, or run the tests below.
 
-No networking, repo changes, hooks, external runtime commands or dependencies in the scanner. Keep reports limited to paths, line numbers and fixed suggestions. Never automatically rewrite a repository.
+## 3. Make and test the change
 
-Describe behavior changes in CHANGELOG.md and send a focused pull request with test results. Features and releases require maintainer review.
+Keep it small and readable. Prefer existing standard-library patterns. Add targeted tests for behavior changes, and use fictional account names and temporary repositories. Preserve the tool's offline, read-only design; no network calls, credential handling, repository modification, or automatic fixes. If output or options change, update the usage guide and changelog.
 
-If a user reports a problem, ask for the output of the local `--bug-report` command and a small fictional reproduction. Never request private repository contents, credentials, or full paths. See [Issues](https://github.com/Nullary0/RenameRadar/issues).
+Linux/macOS:
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 examples/demo.py
+```
+
+Windows PowerShell:
+
+```powershell
+py -3 -m unittest discover -s tests -v
+py -3 examples/demo.py
+```
+
+## 4. Submit a pull request
+
+Commit your changes and push your branch to your fork. Open a pull request against `dev` and describe what changed, why it is useful and how you tested it. Link a relevant issue if one exists. Mention limitations and any tests you could not run. Do not include private data in logs, screenshots or attachments.
+
+`dev` is active development, `beta` contains release candidates, and `main` is the stable-release branch. Maintainers handle promotion and version tags after review and testing.

@@ -1,0 +1,50 @@
+name: Bug report
+description: Something is not working as expected in RenameRadar.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve RenameRadar. Please do not include private file paths, usernames, source code, tokens, or remote URLs in this public report.
+        For a potential security vulnerability, use [private vulnerability reporting](https://github.com/Nullary0/RenameRadar/security/advisories) instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain the problem and what you expected to happen.
+      placeholder: RenameRadar reported a finding that I expected it to skip.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the command, using fictional usernames and a small sample repository if possible.
+      placeholder: |
+        1. Run the command with example usernames.
+        2. Open the reported file.
+        3. Observe the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Version and environment
+      description: Run renameradar --bug-report (or python3 renameradar.py --bug-report; Windows uses py -3) and copy the reviewed output here. If unavailable, provide the tool version, Python version, and operating system.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output (optional)
+      description: Paste only sanitized output; remove private details before submitting.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I reviewed this report for private or sensitive information and checked existing issues for duplicates.
+          required: true

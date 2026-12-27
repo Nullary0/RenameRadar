@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Stable baseline targeting Linux and Windows. Release checks cover Python 3.11 and 3.13; macOS is experimental, unverified and tracked in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
+- Preserves the v0.4.0 scanner, CLI options, exit statuses and JSON schema 2 contract; no scanning logic or runtime dependencies changed.
+- Separates optional macOS workflow from the supported-platform release gate; includes the community documentation and updated release quick start.
+
 ## 0.4.0
 
 - New local `--bug-report` command, with safe version, Python, OS-family metadata and a fixed project issue link; no scan, network, secrets or automatic submission.

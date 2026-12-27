@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest an improvement to RenameRadar.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe a real use case. Please use fictional usernames and repositories when giving examples.
+        Security vulnerabilities should be reported [privately](https://github.com/Nullary0/RenameRadar/security/advisories), not here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Explain why the current workflow is difficult or incomplete.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would you like RenameRadar to do?
+      description: Describe the proposed behavior in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example or alternatives (optional)
+      description: Include a small, non-sensitive example or an alternative you considered.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked existing issues for duplicates and did not include private information.
+          required: true
