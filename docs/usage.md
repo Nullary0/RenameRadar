@@ -4,22 +4,118 @@
 
 RenameRadar is a local, read-only command-line auditor. It inspects selected Git checkouts for references to an old GitHub owner. It does not look up users, call GitHub, follow URLs, edit files, request a token or test whether a redirect works. No AI service is needed to run it.
 
-### Try it
+## Before you begin
 
-Python 3.11+; no install required. Git is only needed to create test fixtures. An optional installed command is available via `python -m pip install .` (build tooling may be fetched, but there are no runtime dependencies). Run `renameradar --help` afterward.
+First follow the [README quick start](../README.md) to download RenameRadar and run the synthetic demo. 
 
-```sh
-python renameradar.py --old before-labs --new after-labs --repo .
-python renameradar.py --old before-labs --new after-labs --repo ../shop --repo ../docs --format json
+**Windows PowerShell:** open PowerShell from the Start menu; enter the commands below separately. If `py -3` is unavailable and `python --version` shows Python 3.11+, use `python` instead.
+
+```powershell
+py -3 --version
+git --version
+git clone --branch dev https://github.com/Nullary0/RenameRadar.git
+cd RenameRadar
+py -3 examples/demo.py
 ```
 
-On Windows use `py -3` if `python` is unavailable. Point `--repo` at a checkout root, not its URL. If omitted, only the current directory is inspected as a checkout root; no recursive repository discovery or parent-directory searching is performed. `--new` labels the report, not a verified destination.
+**Linux/macOS:** open Terminal and run:
 
-For a workflow containing `- uses: before-labs/build@v2`, a finding looks like this:
+```sh
+python3 --version
+git --version
+git clone --branch dev https://github.com/Nullary0/RenameRadar.git
+cd RenameRadar
+python3 examples/demo.py
+```
+
+These download the development version. For the stable branch use `git clone https://github.com/Nullary0/RenameRadar.git` instead and follow its README. If already downloaded, skip cloning and use `cd` to enter your existing RenameRadar folder. Both demo commands create a fictional temporary Git repository and clean it up. The example report displays exit status 1 because it intentionally finds old references, but the successful demo wrapper itself exits 0.
+
+Then run the scan command matching your OS from the README. Replace the three example values with your real previous GitHub username, current username, and local project folder. Use the actual path to a directory with a hidden .git folder, not a GitHub URL. You do not need to install RenameRadar to scan. Requirements: Python 3.11+, Git for downloading or generating the demo, and at least one standard local Git checkout to audit.
+
+### Command reference
+
+Run commands from the RenameRadar folder. On Windows PowerShell use `py -3 renameradar.py`; on Linux/macOS use `python3 renameradar.py`. The table lists every supported flag (a flag is a named option starting with `--`).
+
+| Flag | Required? | Example and meaning |
+|---|---|---|
+| `--old USERNAME` | For scanning | `--old example-old-username`: previous GitHub account username to search for. Use letters, digits or interior hyphens, 1–39 characters, no @ or URL. |
+| `--new USERNAME` | For scanning | `--new example-new-username`: different, current GitHub username. It labels the report, not a verified destination; no account changes. |
+| `--repo PATH` | No | `--repo "../my-project"`: path to a local, existing Git checkout root. Repeat for up to 20 selected checkouts. Omit to inspect only the current directory (no parent searching or recursively discovering repos). |
+| `--format text\|json` | No | Default text for reading; JSON for machine processing or scripting. |
+| `--color auto\|always\|never` | No | Default auto detects ANSI-capable terminals; always forces ANSI in scan text; never disables it. JSON and bug-report output stay plain. Auto honors NO_COLOR and avoids unsupported legacy Windows consoles. |
+| `--strict` | No | Treat potentially relevant skipped input as an error (exit 2). See scope below. |
+| `--fail-on broken\|identity\|redirect\|review` | No | Default review returns exit 1 for every finding. Choose a higher threshold to fail only on that risk or above; all findings stay visible. |
+| `--bug-report` | No | Generate local diagnostic metadata without scan flags, no repository inspection or upload. Accepts text or JSON. |
+| `--version` | No | Show RenameRadar version; no scan flags needed. |
+| `--help` | No | Show CLI usage; no scan flags needed. |
+
+### Optional installation
+
+Installation is optional; the direct script commands in the README require no packages or virtual environment. If you prefer a shorter executable command, use a virtual environment in the RenameRadar directory. The installation can fetch Python **build tooling**; the installed scanner has no runtime dependencies.
+
+Windows PowerShell (no activation or execution-policy change required):
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\renameradar.exe --version
+.\.venv\Scripts\renameradar.exe --old example-old-username --new example-new-username --repo "C:\path\to\your-project"
+```
+
+Linux / macOS:
+
+```sh
+python3 -m venv .venv
+./.venv/bin/python -m pip install .
+./.venv/bin/renameradar --version
+./.venv/bin/renameradar --old example-old-username --new example-new-username --repo "/path/to/your-project"
+```
+
+The version and scan examples only read project data; package installation writes to the selected virtual environment. If the virtual environment is activated or installed scripts are otherwise on your PATH, simply run `renameradar` instead of its full path.
+
+### Copyable examples
+
+From the downloaded RenameRadar directory (replace the fictional values with your own):
+
+```sh
+python3 renameradar.py --old example-old-username --new example-new-username --repo "../my-project" --repo "../other-project"
+python3 renameradar.py --old example-old-username --new example-new-username --repo "../my-project" --strict --fail-on broken
+python3 renameradar.py --old example-old-username --new example-new-username --repo "../my-project" --format json > audit.json
+python3 renameradar.py --bug-report --format json
+```
+
+In PowerShell replace `python3` with `py -3`. Redirecting output with `> audit.json` creates or replaces that local file; review it before sharing because it contains usernames and relative file paths.
+
+### Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| Python command not found | Install Python 3.11+ from python.org, reopen the terminal and run `py -3 --version` on Windows or `python3 --version` on Linux/macOS. |
+| Git command not found while cloning or running demo | Install Git and reopen the terminal. Run `git --version`. The scanner itself does not launch Git. |
+| Can't open file renameradar.py | Enter the downloaded RenameRadar folder using `cd RenameRadar` (or its full local path). Run `py -3 renameradar.py --version` on Windows or `python3 renameradar.py --version` on Linux/macOS to check. |
+| Invalid arguments | Run `--help`. A scan needs both different usernames; give the names alone, no @ or URL. Quote repository paths containing spaces. |
+| Missing index / requires standard checkout | Check that the selected folder is a normal local Git checkout. In that folder, `git status` helps verify it. Set `--repo` to the actual checkout root. Linked worktrees, bare repos, unsupported indexes and empty repos without an index are outside scope. |
+| I see findings but my shell says exit 1 | This is expected: the scanner found references at or above the threshold. It has not broken. Read the finding and its suggested action. |
+| I see coverage warnings or exit 2 | Some input could not be inspected. Review the specific skipped/error reason. Do not interpret that report as complete. See limitations below. |
+| I still have a problem | Run `--bug-report` to gather safe metadata; review and copy it into a [GitHub issue](https://github.com/Nullary0/RenameRadar/issues). Include a small fictional example or reproduction if you can. Do not share private paths, usernames, tokens, or source. |
+
+### Small glossary
+
+- **GitHub username:** the account identifier shown at github.com/your-username. This is not a repository name.
+- **Repository (repo):** a project tracked with Git. Its GitHub address typically uses both an owner/username and repository name.
+- **Local checkout:** the copy of the repository on your computer, usually containing the hidden `.git` directory.
+- **Path:** the folder or file's location on your device. Quote paths that contain spaces.
+- **Flag (option):** a command-line setting such as `--repo` that changes how the tool runs.
+- **Exit status:** a number returned by a command upon finishing, used by shells and automation to decide whether it succeeded or needs attention. In PowerShell, check `$LASTEXITCODE` immediately after the command. In Linux/macOS, use `echo $?` immediately afterward.
+- **CI:** an automated check that runs your tests or tools on code changes. A failure threshold lets you choose when the check should fail.
+
+For a workflow containing `- uses: example-old-username/build@v2`, a finding could look like this:
 
 ```text
 ".github/workflows/test.yml":7 [broken/workflow] Update the uses: owner; verify the action or workflow and preserve the intended ref.
 ```
+
+Open the file named before the colon and examine line 7. Brackets tell you its risk and category. Verify the intended new account/reference before making changes yourself.
 
 ### How to use the findings
 
@@ -60,7 +156,7 @@ python -m unittest discover -s tests -v
 
 Tests use fictional names and temporary repositories. Linux/Windows/macOS CI is configured. This prototype was developed with AI assistance; release maintainers should review the code, rules and license before publishing. See the repository LICENSE.
 
-**Versioning:** 0.3.0 development milestone; release status and Git tags are determined by the maintainer.
+**Versioning:** 0.4.0 development milestone; release status and Git tags are determined by the maintainer.
 
 **Rule references:** [Username changes](https://docs.github.com/en/account-and-profile/concepts/username-changes) · [Username reference](https://docs.github.com/en/account-and-profile/reference/username-reference) · [Actions and reusable workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions) · [Git index format](https://git-scm.com/docs/gitformat-index).
 

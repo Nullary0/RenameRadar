@@ -11,7 +11,8 @@ import struct
 import sys
 from urllib.parse import urlsplit
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
+ISSUES_URL = "https://github.com/Nullary0/RenameRadar/issues"
 RISKS = ("broken", "identity", "redirect", "review")
 INTENTIONAL_SKIPS = {"excluded-type-or-name", "tracked-non-file", "binary"}
 PALETTE = {"broken":"91", "identity":"93", "redirect":"96", "review":"95", "heading":"1", "muted":"90"}
@@ -354,18 +355,43 @@ class SafeParser(argparse.ArgumentParser):
         # argparse's default diagnostics may echo malformed arguments verbatim.
         super().error("invalid arguments; use --help for valid options and username syntax")
 
+def bug_report(output_format):
+    """Report only fixed metadata; do not inspect the current repository or environment."""
+    os_family = "Windows" if sys.platform == "win32" else "macOS" if sys.platform == "darwin" else "Linux" if sys.platform.startswith("linux") else "Other"
+    report = {
+        "renameradar_version": VERSION,
+        "python_version": ".".join(map(str, sys.version_info[:3])),
+        "os_family": os_family,
+        "issues_url": ISSUES_URL,
+    }
+    if output_format == "json":
+        print(json.dumps(report,indent=2))
+    else:
+        print("RenameRadar bug report")
+        print(f"Version: {report['renameradar_version']}")
+        print(f"Python: {report['python_version']}")
+        print(f"OS: {report['os_family']}")
+        print(f"Issues: {ISSUES_URL}")
+        print("Review and copy this output into an issue. Describe the problem without sharing private paths, usernames, source or credentials.")
+    return 0
+
 def main(argv=None):
     p = SafeParser(description=__doc__,prog="renameradar",allow_abbrev=False)
     p.add_argument("--version",action="version",version="RenameRadar "+VERSION)
-    p.add_argument("--old", required=True, help="Previous GitHub username (1-39 ASCII letters/digits or interior hyphens)")
-    p.add_argument("--new", required=True, help="Current GitHub username (for reporting only)")
+    p.add_argument("--old", help="Previous GitHub username (required for scan; 1-39 ASCII letters/digits or interior hyphens)")
+    p.add_argument("--new", help="Current GitHub username (required for scan; for reporting only)")
     p.add_argument("--repo", action="append", help="Local checkout root (default: current directory); repeat for additional checkouts")
     p.add_argument("--fail-on", choices=RISKS, default="review", help="Exit 1 for findings at this risk level or higher (default: review); all findings remain visible")
     p.add_argument("--strict", action="store_true", help="Exit 2 if potentially relevant input could not be inspected")
     p.add_argument("--format",choices=("text","json"),default="text")
     p.add_argument("--color",choices=("auto","always","never"),default="auto", help="Terminal colors (default: auto; JSON is always plain)")
+    p.add_argument("--bug-report", action="store_true", help="Print safe local version/OS diagnostics and the issue link; no scan or upload")
     args = p.parse_args(argv)
-    if not all(re.fullmatch(NAME, x, re.ASCII) for x in (args.old,args.new)) or args.old.lower() == args.new.lower():
+    if args.bug_report:
+        if args.old is not None or args.new is not None or args.repo or args.strict or args.fail_on != "review":
+            p.error("do not combine diagnostic mode with scan arguments")
+        return bug_report(args.format)
+    if not all(x is not None and re.fullmatch(NAME, x, re.ASCII) for x in (args.old,args.new)) or args.old.lower() == args.new.lower():
         p.error("provide two different GitHub usernames (1-39 ASCII letters/digits or interior hyphens)")
     selected = args.repo or ["."]
     if len(selected)>20:

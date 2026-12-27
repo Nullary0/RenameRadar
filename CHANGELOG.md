@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- New local `--bug-report` command, with safe version, Python, OS-family metadata and a fixed project issue link; no scan, network, secrets or automatic submission.
+- Step-by-step instructions for Windows PowerShell, Linux and macOS, with a self-explanatory fictional example and complete option reference.
+- Added beginner glossary, troubleshooting, optional virtual environment installation guidance and refreshed demo.
+
 ## 0.3.0
 
 - Configurable failure threshold (`--fail-on broken|identity|redirect|review`); all findings remain visible and default behavior is unchanged.

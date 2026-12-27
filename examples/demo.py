@@ -15,18 +15,18 @@ def main():
             subprocess.run(["git", "-C", directory, *args], env=env, check=True)
         git("init", "-q", "--template=")
         (root / ".github/workflows").mkdir(parents=True)
-        (root / ".github/CODEOWNERS").write_text("* @before-labs\n", encoding="utf-8")
+        (root / ".github/CODEOWNERS").write_text("* @example-old-username\n", encoding="utf-8")
         (root / ".github/workflows/test.yml").write_text(
-            "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: before-labs/build@v2\n",
+            "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: example-old-username/build@v2\n",
             encoding="utf-8",
         )
         (root / "README.md").write_text(
-            "https://github.com/before-labs\nhttps://github.com/before-labs/example\n",
+            "https://github.com/example-old-username\nhttps://github.com/example-old-username/example\n",
             encoding="utf-8",
         )
         git("add", "--", ".github", "README.md")
-        git("remote", "add", "origin", "git@github.com:before-labs/example.git")
-        result = subprocess.run([sys.executable, str(script), "--old", "before-labs", "--new", "after-labs", "--repo", directory, *sys.argv[1:]], check=False)
+        git("remote", "add", "origin", "git@github.com:example-old-username/example.git")
+        result = subprocess.run([sys.executable, str(script), "--old", "example-old-username", "--new", "example-new-username", "--repo", directory, *sys.argv[1:]], check=False)
         return 0 if result.returncode == 1 else result.returncode or 2
 
 if __name__ == "__main__":

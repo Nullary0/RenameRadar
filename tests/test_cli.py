@@ -297,6 +297,33 @@ class Integration(unittest.TestCase):
         self.run_cli("--fail-on","not-a-level",want=2)
 
 
+    def test_bug_report_no_scan_flags_and_no_private_data(self):
+        marker = "sensitive-private-raw-value"
+        env = dict(os.environ, HOME=marker, USER=marker, USERNAME=marker, HOSTNAME=marker, GITHUB_TOKEN=marker)
+        # Non-checkout directory: bug-report must not attempt repository inspection.
+        for args in (["--color","always"],["--format","json","--color","always"]):
+            run = subprocess.run([sys.executable,str(SCRIPT),"--bug-report",*args],
+                                 env=env,cwd=self.tmp.name,capture_output=True,text=True)
+            self.assertEqual(run.returncode,0,run.stderr)
+            self.assertNotIn(chr(27),run.stdout)
+            self.assertNotIn(marker,run.stdout+run.stderr)
+            self.assertNotIn(str(self.tmp.name),run.stdout+run.stderr)
+            self.assertIn(rr.ISSUES_URL,run.stdout)
+            if "--format" in args:
+                report=json.loads(run.stdout)
+                self.assertEqual(set(report),{"renameradar_version","python_version","os_family","issues_url"})
+                self.assertEqual(report["renameradar_version"],rr.VERSION)
+                self.assertIn(report["os_family"],{"Windows","Linux","macOS","Other"})
+            else:
+                self.assertIn("Review and copy",run.stdout)
+
+    def test_scan_requires_both_usernames(self):
+        for args in ([],["--old",OLD],["--new",NEW],["--bug-report","--repo",str(self.root)]):
+            run = subprocess.run([sys.executable,str(SCRIPT),*args],capture_output=True,text=True)
+            self.assertEqual(run.returncode,2)
+            self.assertNotIn(str(self.root),run.stdout+run.stderr)
+
+
     def test_invalid_args(self):
         self.run_cli("--new",OLD,want=2)
     def test_multiple_repositories(self):
