@@ -1,0 +1,64 @@
+"""Optional UI smoke test. Playwright + Chromium are test tools, not app dependencies."""
+import functools
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+from playwright.sync_api import sync_playwright, expect
+
+HERE = Path(__file__).resolve().parents[1] / 'docs'
+SCREENSHOTS = os.environ.get('RR_SCREENSHOTS_DIR')
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+handler = functools.partial(Quiet, directory=HERE)
+server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = 'http://127.0.0.1:' + str(server.server_port)
+try:
+    with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or None)
+        page = browser.new_page(viewport={'width': 1200, 'height': 980})
+        errors, urls = [], []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('request', lambda r: urls.append(r.url))
+        page.goto(base)
+        page.get_by_role('button', name='Try fictional sample').click()
+        expect(page.locator('#count')).to_have_text('4 findings')
+        if SCREENSHOTS: page.screenshot(path=Path(SCREENSHOTS)/'desktop.png', full_page=True)
+        page.get_by_role('button', name='Broken 1').click()
+        expect(page.locator('.hit')).to_have_count(1)
+        with page.expect_download() as downloaded:
+            page.locator('#export').click()
+        report=json.loads(Path(downloaded.value.path()).read_text())
+        assert len(report['findings'])==4 and 'raw.githubusercontent' not in json.dumps(report)
+        repo=Path(tmp)/'demo'
+        (repo/'.github/workflows').mkdir(parents=True)
+        (repo/'.github/workflows/test.yml').write_text('steps:\n- uses: example-old-username/build@v2')
+        (repo/'README.md').write_text('https://github.com/example-old-username/tool?private=SECRET_FIXTURE')
+        (repo/'credentials.json').write_text('EXCLUDED')
+        page.locator('#folder').set_input_files(repo)
+        page.locator('.primary').click()
+        expect(page.locator('#count')).to_have_text('2 findings')
+        expect(page.locator('#status')).to_contain_text('1 excluded')
+        expect(page.locator('.hit').first).to_contain_text('.github/workflows/test.yml:2')
+        page.locator('#files').set_input_files(repo/'README.md')
+        page.locator('.primary').click()
+        expect(page.locator('#count')).to_have_text('1 finding')
+        assert 'SECRET_FIXTURE' not in page.locator('body').inner_text()
+        page.set_viewport_size({'width':390,'height':844})
+        page.locator('#sample').click()
+        expect(page.locator('#count')).to_have_text('4 findings')
+        assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+        if SCREENSHOTS: page.screenshot(path=Path(SCREENSHOTS)/'mobile.png',full_page=True)
+        assert not errors,errors
+        assert all(u.startswith(base+'/') for u in urls),urls
+        page.goto((HERE/'index.html').as_uri())
+        page.locator('#sample').click(timeout=3000)
+        expect(page.locator('#count')).to_have_text('4 findings',timeout=3000)
+        browser.close()
+        print('Chromium passed: sample, filters, full JSON export, real folder selection and exclusions, file selection, no external requests, desktop/mobile layout, offline file:// opening.')
+finally:
+    server.shutdown()

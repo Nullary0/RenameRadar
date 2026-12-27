@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Adds a browser-local, dependency-free scanner with folder/file selection, a fictional sample, four risk groups and JSON report downloads. Selected files are not uploaded or edited.
+- Browser scan covers a subset of CLI rules; Git index, remotes, history and live checks are outside its scope. The browser report format is separate from the CLI JSON schema.
+- Adds Node engine tests and Chromium user-interface checks; the CLI scanner, options, exit statuses and schema 2 are unchanged. Linux and Windows remain the CLI release targets; macOS CLI testing is experimental.
+
 ## 1.0.0
 
 - Stable baseline targeting Linux and Windows. Release checks cover Python 3.11 and 3.13; macOS is experimental, unverified and tracked in [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).

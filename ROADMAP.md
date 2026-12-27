@@ -11,11 +11,13 @@ RenameRadar is a small, offline tool for finding old GitHub username references.
 - Project security policy, private reporting, and issue forms.
 - [v1.0.0](https://github.com/Nullary0/RenameRadar/releases/tag/v1.0.0): first stable release for Linux and Windows; all supported-platform CI checks passed.
 
+- v1.1.0: no-install browser-local scanning for selected files, privacy-minimized JSON reports and a dedicated browser test workflow.
+
 The 0.x releases are historical development milestones.
 
 ## In progress
 
-- Browser-local v1.1 prototype: evaluate no-install scanning of selected files without a server upload.
+- Collect feedback on browser rules and folder-selection support.
 - macOS remains experimental and unverified. Follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1) for volunteer testing and a separate manual CI workflow.
 
 ## Next

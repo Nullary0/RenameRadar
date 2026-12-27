@@ -2,7 +2,7 @@
 
 [![Tests (main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
-> **Version 1.0.0** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
+> **CLI version 1.1.0** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
 
 **Changed your GitHub username? Find the links and references that still use your old one.**
 
@@ -10,20 +10,32 @@ Some GitHub links redirect after a rename, while others break immediately or ris
 
 ## Quick start
 
+### Scan in your browser (no installation)
+
+**[Open RenameRadar in your browser →](https://nullary0.github.io/RenameRadar/)**
+
+1. Try the fictional sample to see how the results work.
+2. Enter your previous and current GitHub usernames, then select your project folder.
+3. Run the scan, review the prioritized findings and download a JSON report if needed.
+
+The browser edition works with selected files only. It never uploads or edits them and cannot inspect the Git index, configured remotes or history. The CLI below includes Git-index and configured remote checks; neither edition scans Git history. [Browser guide and limits](docs/browser-guide.md).
+
+### Scan with the CLI (full local Git audit)
+
 You'll need [Python 3.11+](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads), and a local copy of the project you want to scan.
 
-### 1. Download RenameRadar
+#### 1. Download RenameRadar
 
 Open PowerShell on Windows or Terminal on Linux, then enter:
 
 ```sh
-git clone --branch v1.0.0 https://github.com/Nullary0/RenameRadar.git
+git clone --branch v1.1.0 https://github.com/Nullary0/RenameRadar.git
 cd RenameRadar
 ```
 
-This downloads the **v1.0.0 release** and enters its folder. Already downloaded? Open the release folder. To try the latest development changes instead, clone with `--branch dev` and follow that branch's README.
+This downloads the **v1.1.0 release** and enters its folder. Already downloaded? Open the release folder. To try the latest development changes instead, clone with `--branch dev` and follow that branch's README.
 
-### 2. Scan a project
+#### 2. Scan a project
 
 **Windows PowerShell**
 
@@ -44,13 +56,13 @@ Replace the example values with your own:
 - `--new example-new-username`: your **current GitHub account username**. This labels the report; no account changes.
 - `--repo "..."`: the **folder on your computer** containing the project you want to check (usually with a hidden .git folder). Use its actual path, not its GitHub address. Quotation marks handle spaces.
 
-These Linux commands may also work on macOS, but macOS support is not verified. The scanner runs directly without installing any packages. It prints findings and suggestions; it never edits files.
+These Linux commands may also work on macOS, but macOS support is not verified. The scanner runs directly without installing any packages. To download the whole release archive instead, use the [v1.1.0 release](https://github.com/Nullary0/RenameRadar/releases/tag/v1.1.0). It prints findings and suggestions; it never edits files.
 
 **[Read the full beginner's guide →](docs/usage.md)** for setup, all supported commands, optional installation, errors, exit statuses and a glossary.
 
 ## See it in action
 
-A real v0.4.0 run on a fictional local repository: five stale references found, manually corrected, then zero findings on a second scan. RenameRadar doesn't modify files automatically. The same audit behavior is retained in v1.0.0.
+A real v0.4.0 run on a fictional local repository: five stale references found, manually corrected, then zero findings on a second scan. RenameRadar doesn't modify files automatically. The same audit behavior is retained in v1.1.0.
 
 ![Actual v0.4.0 terminal output before and after manually correcting stale references](docs/terminal-demo.gif)
 
@@ -71,7 +83,7 @@ Run this fictional example before scanning your own projects. It creates a tempo
 <summary>Text output (copyable)</summary>
 
 ```text
-RenameRadar 1.0.0 | example-old-username -> example-new-username
+RenameRadar 1.1.0 | example-old-username -> example-new-username
 Repo 1: 3 text files scanned; 5 findings.
   broken: 2 | identity: 1 | redirect: 2 | review: 0
   ".github/workflows/test.yml":5 [broken/workflow] Update the uses: owner; verify the action or workflow and preserve the intended ref.
@@ -104,6 +116,7 @@ This prints the tool version, Python version, OS family and the [RenameRadar Iss
 
 | Version | Changes |
 |---|---|
+| 1.1.0 | Browser-local scanner and report downloads; existing CLI audit behavior retained. |
 | 1.0.0 | Linux and Windows release baseline; CLI/JSON schema 2 retained; macOS experimental and pending verification. |
 | 0.4.0 | Beginner-friendly first run and complete command reference, local privacy-safe bug-report command. |
 | 0.3.0 | Configurable failure threshold; report every finding while choosing which risks fail CI. |
@@ -114,8 +127,9 @@ See the [full changelog](CHANGELOG.md). Development versions are not automatical
 
 ## Scope
 
-Reads tracked, allowlisted UTF-8 working-tree files and direct local remote URLs. It does not expose source lines or remote values. It cannot verify redirects, detect every dynamically constructed reference, or inspect remote integrations. Review all reports before sharing, since relative paths and usernames can still be sensitive.
+The browser edition processes selected files, with no server upload and no Git metadata access. The CLI reads tracked, allowlisted UTF-8 working-tree files and direct local remote URLs. It does not expose source lines or remote values. It cannot verify redirects, detect every dynamically constructed reference, or inspect remote integrations. Review all reports before sharing, since relative paths and usernames can still be sensitive.
 
+- [Browser guide](docs/browser-guide.md)
 - [Usage, rule references and limits](docs/usage.md)
 - [Contributing and running tests](CONTRIBUTING.md)
 - [Roadmap](ROADMAP.md)
