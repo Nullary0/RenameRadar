@@ -21,7 +21,7 @@ git clone --branch v1.0.0 https://github.com/Nullary0/RenameRadar.git
 cd RenameRadar
 ```
 
-This downloads the **v1.0.0 release** once its tag is published and enters its folder. Already downloaded? Open the release folder. To try the latest development changes instead, clone with `--branch dev` and follow that branch's README.
+This downloads the **v1.0.0 release** and enters its folder. Already downloaded? Open the release folder. To try the latest development changes instead, clone with `--branch dev` and follow that branch's README.
 
 ### 2. Scan a project
 

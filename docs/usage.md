@@ -30,7 +30,7 @@ cd RenameRadar
 python3 examples/demo.py
 ```
 
-These download the v1.0.0 release once its tag is published. To try the latest development changes use `git clone --branch dev https://github.com/Nullary0/RenameRadar.git` instead and follow that branch's README. If already downloaded, skip cloning and use `cd` to enter your existing RenameRadar folder. Both demo commands create a fictional temporary Git repository and clean it up. The example report displays exit status 1 because it intentionally finds old references, but the successful demo wrapper itself exits 0.
+These download the v1.0.0 release. To try the latest development changes use `git clone --branch dev https://github.com/Nullary0/RenameRadar.git` instead and follow that branch's README. If already downloaded, skip cloning and use `cd` to enter your existing RenameRadar folder. Both demo commands create a fictional temporary Git repository and clean it up. The example report displays exit status 1 because it intentionally finds old references, but the successful demo wrapper itself exits 0.
 
 Then run the scan command matching your OS from the README. Replace the three example values with your real previous GitHub username, current username, and local project folder. Use the actual path to a directory with a hidden .git folder, not a GitHub URL. You do not need to install RenameRadar to scan. Requirements: Python 3.11+, Git for downloading or generating the demo, and at least one standard local Git checkout to audit.
 

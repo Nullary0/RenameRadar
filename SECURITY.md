@@ -2,11 +2,11 @@
 
 ## Supported Versions
 
-RenameRadar is currently in pre-release development. Security fixes are prioritized for the latest development version and, once released, the latest stable version.
+RenameRadar 1.0 is the first stable release. Security fixes are prioritized for the latest stable release and evaluated for active development versions.
 
 | Version | Security Support |
 |---------|------------------|
-| Latest stable release | Supported once available |
+| Latest stable release (1.0.x) | Supported |
 | Latest development version | Best effort |
 | Older versions | Not supported |
 
