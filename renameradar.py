@@ -11,7 +11,7 @@ import struct
 import sys
 from urllib.parse import urlsplit
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 RISKS = ("broken", "identity", "redirect", "review")
 INTENTIONAL_SKIPS = {"excluded-type-or-name", "tracked-non-file", "binary"}
 PALETTE = {"broken":"91", "identity":"93", "redirect":"96", "review":"95", "heading":"1", "muted":"90"}
@@ -360,6 +360,7 @@ def main(argv=None):
     p.add_argument("--old", required=True, help="Previous GitHub username (1-39 ASCII letters/digits or interior hyphens)")
     p.add_argument("--new", required=True, help="Current GitHub username (for reporting only)")
     p.add_argument("--repo", action="append", help="Local checkout root (default: current directory); repeat for additional checkouts")
+    p.add_argument("--fail-on", choices=RISKS, default="review", help="Exit 1 for findings at this risk level or higher (default: review); all findings remain visible")
     p.add_argument("--strict", action="store_true", help="Exit 2 if potentially relevant input could not be inspected")
     p.add_argument("--format",choices=("text","json"),default="text")
     p.add_argument("--color",choices=("auto","always","never"),default="auto", help="Terminal colors (default: auto; JSON is always plain)")
@@ -371,8 +372,10 @@ def main(argv=None):
         p.error("select up to 20 repositories per run")
     d = Detector(args.old)
     repos = [audit(path,i,d) for i,path in enumerate(selected,1)]
-    status = 2 if any(r["errors"] or (args.strict and r["coverage_incomplete"]) for r in repos) else int(any(r["findings"] for r in repos))
-    report = dict(version=VERSION,schema_version=2, old=args.old,new=args.new,repositories=repos,strict=args.strict,exit_status=status)
+    failing_risks = RISKS[:RISKS.index(args.fail_on)+1]
+    matches_threshold = any(f["risk"] in failing_risks for r in repos for f in r["findings"])
+    status = 2 if any(r["errors"] or (args.strict and r["coverage_incomplete"]) for r in repos) else int(matches_threshold)
+    report = dict(version=VERSION,schema_version=2, old=args.old,new=args.new,repositories=repos,strict=args.strict,exit_status=status,fail_on=args.fail_on)
     if args.format == "json":
         print(json.dumps(report,indent=2,ensure_ascii=True))
     else:
@@ -394,6 +397,7 @@ def main(argv=None):
                 print(paint("  Coverage incomplete:","identity"),json.dumps(repo["uncertain_skips"],sort_keys=True))
             if repo["errors"]:
                 print(paint("  Incomplete:","broken"),", ".join(repo["errors"]))
+        print(f"Failure threshold: {args.fail_on} or higher")
         print(paint(f"Exit status: {status}" + (" (strict)" if args.strict else ""), "broken" if status == 2 else "identity" if status == 1 else "heading"))
     return status
 

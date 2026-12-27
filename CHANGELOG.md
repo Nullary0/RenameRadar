@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Configurable failure threshold (`--fail-on broken|identity|redirect|review`); all findings remain visible and default behavior is unchanged.
+- Text reports show the chosen threshold and exit status; schema 2 JSON adds the `fail_on` field.
+- Strict coverage errors and invalid invocations continue to take precedence over threshold matches.
+
 ## 0.2.0
 
 - Default to the current checkout when no repository path is supplied.

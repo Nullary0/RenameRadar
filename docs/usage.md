@@ -36,11 +36,12 @@ Heuristics are case-insensitive, match complete owner segments, and emit at most
 
 Text and schema-versioned JSON identify the repository by its **argument number**, with a relative path, one-based line, category, risk and safe suggestion. Remote findings use the line in .git/config. No source lines, remote names, URL values or absolute checkout paths appear in the report. Relative paths and the two account names can still be sensitive; review reports before sharing them.
 
-- **0:** No findings in the supported, scanned scope.
-- **1:** Findings in that scope.
+- **0:** No findings in the supported, scanned scope meet the failure threshold; lower-risk findings may still be reported.
+- **1:** One or more findings meet the threshold.
 - **2:** Invalid invocation or fatal scan error (e.g. unsupported index or overall scan limit). In strict mode (`--strict`), this also includes potentially relevant input that could not be inspected. This takes precedence over findings. JSON reports may contain partial findings.
+- The failure threshold is set by `--fail-on broken|identity|redirect|review`, in descending risk order. It includes the specified level and all levels above it. Default `review` preserves the earlier behavior (fail on every finding). Thresholds affect exit status only, not which findings are printed or returned. Use, for example, `--strict --fail-on broken` to fail on broken references or incomplete coverage.
 - Strict mode does not treat intentional scope exclusions (excluded filename/type/vendor directories, tracked symlinks/submodules, binary files) as failures. Oversized files, inaccessible files, index conflicts, unsupported encodings, overly long lines and unresolved config constructs contribute to incomplete coverage. Strict mode is conservative, not a proof of comprehensive coverage.
-- Use `--color auto|always|never` to control terminal colors. Auto respects `NO_COLOR`, terminal capability and redirected stdout; JSON never emits ANSI. Text lists findings by risk priority (broken, identity, redirect, review), with counts per repository and final exit status. JSON retains deterministic original order. Schema version 2 retains the earlier fields and adds top-level `strict` and `exit_status`, plus per-repository `coverage_incomplete` (boolean) and `uncertain_skips` (a subset of `skipped`).
+- Use `--color auto|always|never` to control terminal colors. Auto respects `NO_COLOR`, terminal capability and redirected stdout; JSON never emits ANSI. Text lists findings by risk priority (broken, identity, redirect, review), with counts per repository and final exit status. JSON retains deterministic original order. Schema version 2 retains the earlier fields and adds top-level `strict` and `exit_status` (0.2.0), plus additive `fail_on` (0.3.0), plus per-repository `coverage_incomplete` (boolean) and `uncertain_skips` (a subset of `skipped`).
 - Always check skipped counts. Exit 0 is not a promise that every file or service was inspected. Each count is a reason for reduced coverage, not a finding; excluded files, oversized files and unsupported constructs may contain additional references.
 
 ### Scope & privacy
@@ -59,7 +60,7 @@ python -m unittest discover -s tests -v
 
 Tests use fictional names and temporary repositories. Linux/Windows/macOS CI is configured. This prototype was developed with AI assistance; release maintainers should review the code, rules and license before publishing. See the repository LICENSE.
 
-**Versioning:** 0.2.0 development milestone; release status and Git tags are determined by the maintainer.
+**Versioning:** 0.3.0 development milestone; release status and Git tags are determined by the maintainer.
 
 **Rule references:** [Username changes](https://docs.github.com/en/account-and-profile/concepts/username-changes) · [Username reference](https://docs.github.com/en/account-and-profile/reference/username-reference) · [Actions and reusable workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions) · [Git index format](https://git-scm.com/docs/gitformat-index).
 

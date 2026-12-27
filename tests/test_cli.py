@@ -259,6 +259,44 @@ class Integration(unittest.TestCase):
         self.assertNotIn(chr(27), text)
         self.assertIn(r"malicious\u001b[31m.md",text)
 
+    def test_failure_threshold_review_only(self):
+        self.write("README.md","https://before-labs.github.io")
+        for threshold, exit_status in (("broken",0),("identity",0),("redirect",0),("review",1)):
+            with self.subTest(threshold=threshold):
+                data=json.loads(self.run_cli("--format","json","--fail-on",threshold,want=exit_status))
+                self.assertEqual(data["fail_on"],threshold)
+                self.assertEqual(data["schema_version"],2)
+                self.assertEqual(data["exit_status"],exit_status)
+                self.assertEqual(len(data["repositories"][0]["findings"]),1)
+        self.assertEqual(json.loads(self.run_cli("--format","json",want=1))["fail_on"],"review")
+        text=self.run_cli("--color","always","--fail-on","broken",want=0)
+        self.assertIn("[review/pages]",text)
+        self.assertIn("Failure threshold: broken or higher",text)
+        self.assertIn("Exit status: 0",text)
+
+    def test_failure_threshold_hierarchy(self):
+        cases=[
+            ("https://github.com/before-labs/project",("broken",0),("identity",0),("redirect",1)),
+            ("@before-labs",("broken",0),("identity",1),("redirect",1)),
+            ("https://github.com/before-labs",("broken",1),("identity",1),("redirect",1)),
+        ]
+        for body,*thresholds in cases:
+            self.write("README.md",body)
+            for threshold,code in thresholds:
+                with self.subTest(body=body,threshold=threshold):
+                    self.run_cli("--fail-on",threshold,want=code)
+        self.write("README.md","clean")
+        self.run_cli("--fail-on","review",want=0)
+
+    def test_failure_threshold_strict_precedence(self):
+        self.write("README.md","https://before-labs.github.io")
+        self.write("uninspectable.md","x"*8193)
+        self.run_cli("--fail-on","broken",want=0)
+        self.run_cli("--fail-on","broken","--strict",want=2)
+        self.run_cli("--repo",str(self.root/"missing"),"--fail-on","broken",want=2)
+        self.run_cli("--fail-on","not-a-level",want=2)
+
+
     def test_invalid_args(self):
         self.run_cli("--new",OLD,want=2)
     def test_multiple_repositories(self):
