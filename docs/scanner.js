@@ -63,11 +63,12 @@ const RenameRadar = (() => {
     }
     return f.name;
   }
-  async function scan(files,oldName,newName) {
+  async function scan(files,oldName,newName,cancelled=()=>false) {
     if (!validate(oldName,newName)) throw new Error('Enter two different valid GitHub usernames (1–39 letters, digits or single hyphens).');
     const findings=[], skipped={excluded:0,oversize:0,budget:0,binaryOrEncoding:0,unreadable:0,longLines:0};
     let read=0, scanned=0, examined=0, capped=false;
     for (const f of files) {
+      if(cancelled()) return null;
       if (examined>=limits.files || findings.length>=limits.findings) {capped=true;break;}
       examined++;
       const path=inputPath(f);
@@ -76,6 +77,7 @@ const RenameRadar = (() => {
       if(read+f.size>limits.total){skipped.budget++;continue;}
       read+=f.size;
       let buf; try{buf=await f.arrayBuffer();}catch{skipped.unreadable++;continue;}
+      if(cancelled()) return null;
       let str; try{str=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch{skipped.binaryOrEncoding++;continue;}
       if(/[\x00-\x08\x0b\x0e-\x1f\x7f]/.test(str)){skipped.binaryOrEncoding++;continue;}
       scanned++;
@@ -91,6 +93,7 @@ const RenameRadar = (() => {
       }
       if(capped) break;
     }
+    if(cancelled()) return null;
     findings.sort((x,y)=>groups.indexOf(x.risk)-groups.indexOf(y.risk)||x.path.localeCompare(y.path)||x.line-y.line||x.rule.localeCompare(y.rule));
     return {format:'renameradar-browser/1',oldOwner:oldName,newOwner:newName,scope:'Selected files only; no Git history, remotes or network checks.',examined,scanned,bytesRead:read,skipped,capped,findings};
   }

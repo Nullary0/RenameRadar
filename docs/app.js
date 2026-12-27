@@ -1,8 +1,8 @@
 'use strict';
 const byId=id=>document.getElementById(id);
 const make=(tag,txt,className)=>{const el=document.createElement(tag);el.textContent=txt;if(className)el.className=className;return el;};
-let selected=[],report=null,filter='all',pageSize=40,pass=0;
-function resetOutput(){++pass;report=null;byId('report').hidden=true;byId('empty').hidden=false;byId('status').textContent='Ready when you are.';}
+let selected=[],report=null,filter='all',pageSize=40,pass=0,running=false;
+function resetOutput(){++pass;report=null;byId('report').hidden=true;byId('empty').hidden=false;byId('status').textContent=running?'Stopping previous scan…':'Ready when you are.';}
 for(const id of ['files','folder']) byId(id).addEventListener('change',()=>{
   const input=byId(id);if(!input.files.length)return;
   selected=input.files;byId(id==='files'?'folder':'files').value='';resetOutput();
@@ -18,16 +18,24 @@ byId('sample').addEventListener('click',()=>{
 });
 byId('form').addEventListener('submit',e=>{e.preventDefault();run();});
 async function run(){
+  if(running)return;
   resetOutput();const current=pass;
   if(!selected.length){byId('status').textContent='Choose a folder or files first, or try the fictional sample.';return;}
+  running=true;
+  const buttons=[document.querySelector('.primary'),byId('sample')];
+  buttons.forEach(b=>b.disabled=true);
   byId('status').textContent='Scanning selected files in this tab…';
   try {
-    const r=await RenameRadar.scan(selected,byId('old').value.trim(),byId('new').value.trim());
-    if(pass!==current)return;report=r;filter='all';pageSize=40;
+    const r=await RenameRadar.scan(selected,byId('old').value.trim(),byId('new').value.trim(),()=>pass!==current);
+    if(!r||pass!==current)return;report=r;filter='all';pageSize=40;
     const skip=Object.entries(r.skipped).filter(([,n])=>n).map(([k,n])=>n+' '+({excluded:'excluded',oversize:'over file limit',budget:'over total budget',binaryOrEncoding:'binary or unsupported encoding',unreadable:'unreadable',longLines:'overlong lines'}[k]));
     byId('status').textContent=r.scanned+' of '+selected.length+' selected entries scanned. '+(skip.length?'Skipped: '+skip.join('; ')+'. ':'')+(r.capped?'Scan limit reached; results are partial.':'');
     byId('report').hidden=false;byId('empty').hidden=true;render();
   } catch(e){if(pass===current)byId('status').textContent=e.message;}
+  finally {
+    running=false;buttons.forEach(b=>b.disabled=false);
+    if(pass!==current)byId('status').textContent='Ready when you are.';
+  }
 }
 function render(){
   const target=byId('categories'),findings=report.findings;target.replaceChildren();

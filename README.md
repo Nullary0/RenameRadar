@@ -2,7 +2,7 @@
 
 [![Tests (main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
-> **CLI version 1.1.0** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
+> **Development source 1.1.1 (unreleased)** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; follow [issue #1](https://github.com/Nullary0/RenameRadar/issues/1).
 
 **Free, offline GitHub username rename checker.** Changed your username? Scan your local repositories for stale GitHub links, GitHub Actions references, CODEOWNERS entries and Git remotes before they cause problems.
 
@@ -70,7 +70,7 @@ Read [GitHub's username change guidance](https://docs.github.com/en/account-and-
 
 ## See it in action
 
-A real v0.4.0 run on a fictional local repository: five stale references found, manually corrected, then zero findings on a second scan. RenameRadar doesn't modify files automatically. The same audit behavior is retained in v1.1.0.
+A real v0.4.0 run on a fictional local repository: five stale references found, manually corrected, then zero findings on a second scan. RenameRadar doesn't modify files automatically. The same audit behavior is retained in v1.1.0 and later.
 
 ![Actual v0.4.0 terminal output before and after manually correcting stale references](docs/terminal-demo.gif)
 
@@ -91,7 +91,7 @@ Run this fictional example before scanning your own projects. It creates a tempo
 <summary>Text output (copyable)</summary>
 
 ```text
-RenameRadar 1.1.0 | example-old-username -> example-new-username
+RenameRadar 1.1.1 | example-old-username -> example-new-username
 Repo 1: 3 text files scanned; 5 findings.
   broken: 2 | identity: 1 | redirect: 2 | review: 0
   ".github/workflows/test.yml":5 [broken/workflow] Update the uses: owner; verify the action or workflow and preserve the intended ref.
@@ -124,6 +124,7 @@ This prints the tool version, Python version, OS family and the [RenameRadar Iss
 
 | Version | Changes |
 |---|---|
+| 1.1.1 (unreleased) | Stops abandoned browser scans and prevents overlapping reads. |
 | 1.1.0 | Browser-local scanner and report downloads; existing CLI audit behavior retained. |
 | 1.0.0 | Linux and Windows release baseline; CLI/JSON schema 2 retained; macOS experimental and pending verification. |
 | 0.4.0 | Beginner-friendly first run and complete command reference, local privacy-safe bug-report command. |

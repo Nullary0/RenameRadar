@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (unreleased)
+
+- Stops abandoned browser scans when the selection or usernames change, and prevents overlapping file reads. The browser report format and CLI scan behavior are unchanged.
+- Corrects installation instructions to use the main branch or actual published releases instead of an uncreated tag.
+
 ## 1.1.0
 
 - Adds a browser-local, dependency-free scanner with folder/file selection, a fictional sample, four risk groups and JSON report downloads. Selected files are not uploaded or edited.

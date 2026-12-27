@@ -48,6 +48,33 @@ try:
         page.locator('.primary').click()
         expect(page.locator('#count')).to_have_text('1 finding')
         assert 'SECRET_FIXTURE' not in page.locator('body').inner_text()
+        # Artificially hold a selected File read to verify abandoned scans stop
+        # before another file and the controls prevent overlapping scans.
+        page.locator('#files').set_input_files([
+            {'name':'one.md','mimeType':'text/plain','buffer':b'@example-old-username'},
+            {'name':'two.md','mimeType':'text/plain','buffer':b'@example-old-username'}])
+        page.evaluate('''() => {
+            window.readNames = [];
+            const read = File.prototype.arrayBuffer;
+            File.prototype.arrayBuffer = function () {
+                readNames.push(this.name);
+                return new Promise(resolve => {
+                    window.resumeRead = () => resolve(read.call(this));
+                });
+            };
+            window.restoreRead = () => { File.prototype.arrayBuffer = read; };
+        }''')
+        page.locator('.primary').click()
+        expect(page.locator('.primary')).to_be_disabled()
+        expect(page.locator('#sample')).to_be_disabled()
+        page.locator('#old').fill('other-labs')
+        expect(page.locator('#status')).to_have_text('Stopping previous scan…')
+        page.evaluate('resumeRead()')
+        expect(page.locator('.primary')).to_be_enabled()
+        expect(page.locator('#sample')).to_be_enabled()
+        expect(page.locator('#report')).to_be_hidden()
+        assert page.evaluate('readNames.length') == 1
+        page.evaluate('restoreRead()')
         page.set_viewport_size({'width':390,'height':844})
         page.locator('#sample').click()
         expect(page.locator('#count')).to_have_text('4 findings')
@@ -59,6 +86,6 @@ try:
         page.locator('#sample').click(timeout=3000)
         expect(page.locator('#count')).to_have_text('4 findings',timeout=3000)
         browser.close()
-        print('Chromium passed: sample, filters, full JSON export, real folder selection and exclusions, file selection, no external requests, desktop/mobile layout, offline file:// opening.')
+        print('Chromium passed: sample, filters, full JSON export, real folder selection and exclusions, file selection, scan cancellation, no external requests, desktop/mobile layout, offline file:// opening.')
 finally:
     server.shutdown()

@@ -12,3 +12,34 @@ test('context-aware rules detect action, codeowners and mentions; ignore lookali
 test('binary, UTF-8 errors, large and unreadable files, sensitive roots, lines skipped',async()=>{const big=fixture('big.txt','',limits.file+1);big.arrayBuffer=()=>{throw Error('must not read');};const bad=fixture('unknown.md','');bad.arrayBuffer=async()=>{throw Error('private source');};const hidden=fixture('seen.md','@old-labs');hidden.webkitRelativePath='.git/seen.md';const r=await run(big,bad,hidden,fixture('bad.txt',Buffer.from([255])),fixture('bin.txt','\0@old-labs'),fixture('long.md','x'.repeat(limits.line+1)));assert.deepEqual(r.skipped,{excluded:1,oversize:1,budget:0,binaryOrEncoding:2,unreadable:1,longLines:1});});
 test('aggregate budget enforced before reading 65th file',async()=>{let reads=0;const f={...fixture('r.md','',limits.file),arrayBuffer:async()=>{reads++;return Buffer.from('hi');}};const r=await run(...Array(65).fill(f));assert.equal(reads,64);assert.equal(r.skipped.budget,1);assert.equal(r.bytesRead,limits.total);});
 test('findings count bounded, exclusion count capped',async()=>{const r=await run(fixture('demo.md','@old-labs\n'.repeat(2001)));assert.equal(r.findings.length,2000);assert(r.capped);const e=await run(...Array(10001).fill(fixture('bad.png','')));assert.equal(e.examined,10000);assert(e.capped);});
+
+test('changing input abandons the current scan and never reads the next file',async()=>{
+ let cancelled=false,reads=0,release;
+ const first=fixture('one.md','@old-labs');
+ first.arrayBuffer=()=>{reads++;return new Promise(resolve=>{release=resolve;});};
+ const second=fixture('two.md','@old-labs');
+ second.arrayBuffer=async()=>{reads++;return Buffer.from('@old-labs');};
+ const pending=scan([first,second],'old-labs','new-labs',()=>cancelled);
+ assert.equal(reads,1);cancelled=true;release(Buffer.from('@old-labs'));
+ assert.equal(await pending,null);assert.equal(reads,1);
+});
+test('UI serializes scans and abandons stale work after an input change',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const ids=new Map(),get=id=>{
+   if(!ids.has(id))ids.set(id,{addEventListener(){},value:'',files:[]});
+   return ids.get(id);
+ };
+ let reads=[],release;
+ const chosen=['one.md','two.md'].map(name=>({...fixture(name,'@old-labs'),arrayBuffer:()=>{
+   reads.push(name);return new Promise(resolve=>{release=resolve;});
+ }}));
+ const ctx=vm.createContext({document:{getElementById:get,querySelector:get},RenameRadar:require('../docs/scanner.js'),chosen});
+ vm.runInContext(fs.readFileSync(require.resolve('../docs/app.js'),'utf8'),ctx);
+ const first=vm.runInContext(`selected=chosen; byId('old').value='old-labs'; byId('new').value='new-labs'; run()`,ctx);
+ assert.equal(get('.primary').disabled,true);assert.equal(get('sample').disabled,true);
+ await vm.runInContext('run()',ctx);assert.deepEqual(reads,['one.md']);
+ vm.runInContext('resetOutput()',ctx);assert.equal(get('status').textContent,'Stopping previous scan…');
+ release(Buffer.from('@old-labs'));await first;
+ assert.deepEqual(reads,['one.md']);assert.equal(get('.primary').disabled,false);assert.equal(get('sample').disabled,false);
+ assert.equal(get('status').textContent,'Ready when you are.');assert.equal(get('report').hidden,true);
+});
