@@ -2,7 +2,7 @@
 
 [![Tests (main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Nullary0/RenameRadar/actions/workflows/test.yml) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![License: MIT](https://img.shields.io/badge/license-MIT-3b925d)](LICENSE)
 
-> **Development source 1.2.1 (unreleased)** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; the [earlier CI run](https://github.com/Nullary0/RenameRadar/actions/runs/52050407603) was cancelled on macOS.
+> **Version 1.2.1** targets Linux and Windows (Python 3.11 and 3.13 are the release CI matrix). macOS remains experimental and unverified; the [earlier CI run](https://github.com/Nullary0/RenameRadar/actions/runs/52050407603) was cancelled on macOS.
 
 **Free, offline GitHub username rename checker.** Changed your username? Scan your local repositories for stale GitHub links, GitHub Actions references, CODEOWNERS entries and Git remotes before they cause problems.
 
@@ -124,7 +124,7 @@ This prints the tool version, Python version, OS family and the [RenameRadar Iss
 
 | Version | Changes |
 |---|---|
-| 1.2.1 (unreleased) | Detects two documented GitHub repository-reference forms missed by earlier scanners. |
+| 1.2.1 | Detects two documented GitHub repository-reference forms missed by earlier scanners. |
 | 1.2.0 (development) | Expands browser coverage to nested composite-action manifests under `.github/actions/`, retaining all other hidden-path and privacy exclusions. |
 | 1.1.2 (development) | Preserves keyboard focus when more browser findings are revealed. |
 | 1.1.1 (development) | Stops abandoned browser scans and prevents overlapping reads. |

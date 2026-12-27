@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.1 (unreleased)
+## 1.2.1
 
 - Fixes false negatives for the documented GitHub SSH-over-HTTPS-port clone URL (`ssh://git@ssh.github.com:443/OWNER/REPO.git`) and `redirect.github.com` repository reference URLs. Both browser and CLI use existing repository/remote risk categories with no report-format or privacy changes.
 
