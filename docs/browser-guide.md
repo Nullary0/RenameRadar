@@ -4,7 +4,7 @@ Find references to an old GitHub username in a working folder without installing
 
 ## Try it in under a minute
 
-1. Open the [browser edition](https://nullary0.github.io/RenameRadar/). For offline use, extract the release ZIP and keep the four app files under `docs/` together. Open `docs/index.html`.
+1. Open the [browser edition](https://nullary0.github.io/RenameRadar/). For offline use, open the [repository on `main`](https://github.com/Nullary0/RenameRadar/tree/main), choose **Code → Download ZIP**, and extract it. Open `docs/index.html` and keep the four app files under `docs/` together. The older v1.0.0 tagged release does not include the browser scanner.
 2. Choose **Try fictional sample**. The four results show a broken action reference, a documentation mention, a repository link and a raw-content link that needs review.
 3. For real work, replace the example names with the **previous username** and the **new username**, without the @ sign. Select your repository's root with **Choose folder** and **Run local scan**. If your browser has no folder picker, select individual files instead. Results show the relative file location and line number.
 4. Start with **Broken**, then **Identity**. These are potential problems, not confirmed failures. Open the file in your editor and verify the suggestion before changing anything. **Download JSON** saves the entire report, not only the active filter.

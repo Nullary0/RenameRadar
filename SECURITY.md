@@ -2,11 +2,11 @@
 
 ## Supported Versions
 
-RenameRadar 1.1 adds the browser edition to the stable command-line release. Security fixes are prioritized for the latest stable release and evaluated for active development versions.
+RenameRadar 1.1 adds the browser edition to the command-line scanner. Security fixes are prioritized for the current stable source on `main` and evaluated for active development versions. Published tags may lag behind the source; see [Releases](https://github.com/Nullary0/RenameRadar/releases) for available tagged versions.
 
 | Version | Security Support |
 |---------|------------------|
-| Latest stable release (1.1.x) | Supported |
+| Current stable source (`main`, 1.1.x) | Supported |
 | Latest development version | Best effort |
 | Older versions | Not supported |
 
