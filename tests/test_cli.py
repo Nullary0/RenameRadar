@@ -174,6 +174,37 @@ class Integration(unittest.TestCase):
         self.write("README.md","@before-labs")
         self.git("update-index","--split-index")
         self.assertEqual(self.report(2)["errors"],["unsupported-index-extension"])
+        self.assertIn("unsupported Git index extension", self.run_cli(want=2))
+    def test_wrong_folder_has_actionable_diagnostic(self):
+        folder = self.root / "private-subfolder"
+        folder.mkdir()
+        self.root = folder
+        report = self.report(2)
+        self.assertEqual(report["errors"], ["missing-git-directory"])
+        self.assertTrue(report["coverage_incomplete"])
+        self.assertEqual(report["findings"], [])
+        out = self.run_cli(want=2)
+        self.assertIn("Select the repository root", out)
+        self.assertIn("Exit status: 2", out)
+        for diagnostic in (out, json.dumps(report)):
+            self.assertNotIn("private-subfolder", diagnostic)
+            self.assertNotIn(str(folder), diagnostic)
+
+    def test_worktree_pointer_is_not_read_and_has_guidance(self):
+        # A Git worktree stores a pointer in .git instead of a directory.
+        folder = self.root / "worktree"
+        folder.mkdir()
+        (folder / ".git").write_text("gitdir: ../PRIVATE_POINTER", encoding="utf-8")
+        self.root = folder
+        self.assertEqual(self.report(2)["errors"], ["requires-standard-checkout"])
+        out = self.run_cli(want=2)
+        self.assertIn("Use a standard local clone", out)
+        self.assertNotIn("PRIVATE_POINTER", out)
+
+    def test_empty_checkout_has_missing_index_guidance(self):
+        self.assertEqual(self.report(2)["errors"], ["missing-index"])
+        self.assertIn("empty repositories without an index", self.run_cli(want=2))
+
     def test_vendor_and_build_exclusions(self):
         for name in ("vendor","dist","node_modules","build","target"):
             self.write(name+"/README.md","@before-labs")

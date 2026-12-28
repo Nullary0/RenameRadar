@@ -30,6 +30,17 @@ def color_enabled(mode):
 INDEX_LIMIT = 16 * 1024 * 1024
 FILE_LIMIT = 1024 * 1024
 BUDGET = 64 * FILE_LIMIT
+ERROR_HINTS = {
+    "invalid-or-linked-root": "Choose an existing local folder that is not linked or reached through a link.",
+    "missing-git-directory": "Select the repository root (the folder containing .git), not a subfolder or a repository URL.",
+    "requires-standard-checkout": "Use a standard local clone with a real .git directory; linked worktrees and linked Git metadata are not scanned.",
+    "missing-index": "Use a local checkout with a Git index; empty repositories without an index are outside scope.",
+    "unsupported-index-or-limit": "This Git index version or size is outside the scanner's supported limits.",
+    "unsupported-index-extension": "This checkout uses an unsupported Git index extension, such as a split or sparse index. Use a standard clone instead.",
+    "unavailable-or-invalid-metadata": "Check that the local checkout and its Git metadata are accessible and valid.",
+    "read-budget": "The scan reached its total read limit. Findings are partial.",
+    "finding-limit": "The scan reached its finding limit. Findings are partial.",
+}
 RULES = {
     "workflow": ("broken", "Update the uses: owner; verify the action or workflow and preserve the intended ref."),
     "profile": ("broken", "Update the profile URL; the old profile does not redirect."),
@@ -268,7 +279,11 @@ def audit(root, number, detector):
         if not root.is_dir() or any(linked(p.lstat()) for p in (root, *root.parents)):
             raise AuditError("invalid-or-linked-root")
         metadata = root / ".git"
-        if linked(metadata.lstat()) or not metadata.is_dir():
+        try:
+            metadata_stat = metadata.lstat()
+        except FileNotFoundError:
+            raise AuditError("missing-git-directory")
+        if linked(metadata_stat) or not stat.S_ISDIR(metadata_stat.st_mode):
             raise AuditError("requires-standard-checkout")
         try:
             index = read_regular(root, ".git/index", INDEX_LIMIT)
@@ -430,6 +445,9 @@ def main(argv=None):
                 print(paint("  Coverage incomplete:","identity"),json.dumps(repo["uncertain_skips"],sort_keys=True))
             if repo["errors"]:
                 print(paint("  Incomplete:","broken"),", ".join(repo["errors"]))
+                for error in repo["errors"]:
+                    if error in ERROR_HINTS:
+                        print("  Next step:", ERROR_HINTS[error])
         print(f"Failure threshold: {args.fail_on} or higher")
         print(paint(f"Exit status: {status}" + (" (strict)" if args.strict else ""), "broken" if status == 2 else "identity" if status == 1 else "heading"))
     return status

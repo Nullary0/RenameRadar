@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Improves CLI coverage diagnostics for unsupported checkout layouts. A folder without a `.git` directory now reports `missing-git-directory`; text reports provide fixed next-step guidance for common metadata, index and scan-limit errors. Exit codes, JSON schema 2 and privacy boundaries are unchanged.
+
 ## 1.2.1 (unreleased)
 
 - Fixes false negatives for the documented GitHub SSH-over-HTTPS-port clone URL (`ssh://git@ssh.github.com:443/OWNER/REPO.git`) and `redirect.github.com` repository reference URLs. Both browser and CLI use existing repository/remote risk categories with no report-format or privacy changes.
