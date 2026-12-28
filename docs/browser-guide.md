@@ -9,7 +9,7 @@ Find references to an old GitHub username in a working folder without installing
 3. For real work, replace the example names with the **previous username** and the **new username**, without the @ sign. Select your repository's root with **Choose folder** and **Run local scan**. If your browser has no folder picker, select individual files instead. Results show the relative file location and line number.
 4. Start with **Broken**, then **Identity**. These are potential problems, not confirmed failures. Open the file in your editor and verify the suggestion before changing anything. **Download JSON** saves the entire report, not only the active filter.
 
-**Privacy:** No upload, sign-in, persistent browser storage, analytics or network calls. Scanning is read-only. Report files contain relative paths, GitHub handles, rule names, line numbers and generic advice, not matched source lines. Paths themselves might be private: review before sharing.
+**Privacy:** No upload, sign-in, persistent browser storage, analytics or network calls. Scanning is read-only. Report files contain relative paths, GitHub handles, rule names, line numbers and generic advice, not matched source lines. Paths themselves might be private: review before sharing. Choose **Clear scan and selection** when finished to remove the inputs and displayed results, without closing the tab. This does not delete downloaded reports.
 
 ## Scope and limits
 

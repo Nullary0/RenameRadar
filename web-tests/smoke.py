@@ -128,6 +128,13 @@ try:
             expect(page.locator('.hit').nth(previous)).to_be_focused()
             expect(page.locator('.hit').nth(previous)).to_contain_text(f'many.md:{previous+1}')
         expect(page.get_by_role('button',name='Show more findings')).to_have_count(0)
+        page.get_by_role('button',name='Clear scan and selection').click()
+        expect(page.locator('#report')).to_be_hidden()
+        expect(page.locator('#findings')).to_be_empty()
+        expect(page.locator('#categories')).to_be_empty()
+        expect(page.locator('#selection')).to_have_text('Nothing selected.')
+        for field in ('old','new','files','folder'):
+            assert page.locator('#'+field).input_value() == ''
         page.set_viewport_size({'width':390,'height':844})
         page.locator('#sample').click()
         expect(page.locator('#count')).to_have_text('4 findings')
