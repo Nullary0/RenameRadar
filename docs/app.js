@@ -6,12 +6,16 @@ function resetOutput(){++pass;report=null;byId('report').hidden=true;byId('empty
   byId('categories').replaceChildren();byId('findings').replaceChildren();byId('count').textContent='Findings';
   byId('status').textContent=running?'Stopping previous scan…':'Ready when you are.';
 }
-byId('clear').addEventListener('click',()=>{
-  selected=[];
-  for(const id of ['old','new','files','folder'])byId(id).value='';
-  byId('selection').textContent='Nothing selected.';
-  resetOutput();
-});
+const clear=byId('clear');
+if(clear){
+  clear.addEventListener('click',()=>{
+    selected=[];
+    for(const id of ['old','new','files','folder'])byId(id).value='';
+    byId('selection').textContent='Nothing selected.';
+    resetOutput();
+  });
+  clear.hidden=false;
+}
 for(const id of ['files','folder']) byId(id).addEventListener('change',()=>{
   const input=byId(id);if(!input.files.length)return;
   selected=input.files;byId(id==='files'?'folder':'files').value='';resetOutput();

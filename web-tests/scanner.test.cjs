@@ -114,3 +114,23 @@ test('clear releases selected entries, resets usernames and removes old finding 
  await vm.runInContext('run()',ctx);
  assert.match(get('status').textContent,/Choose a folder or files first/);
 });
+
+test('mixed cached assets: new app tolerates old markup and old app leaves new Clear hidden',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+ const app=fs.readFileSync(require.resolve('../docs/app.js'),'utf8');
+ const html=fs.readFileSync(require.resolve('../docs/index.html'),'utf8');
+ const ids=new Map();
+ const get=id=>{
+   if(id==='clear')return null;
+   if(!ids.has(id))ids.set(id,{addEventListener(kind,fn){this[kind]=fn;},replaceChildren(){},value:'',files:[]});
+   return ids.get(id);
+ };
+ const ctx=vm.createContext({document:{getElementById:get,querySelector:get},RenameRadar:require('../docs/scanner.js')});
+ vm.runInContext(app,ctx);
+ assert.equal(typeof get('sample').click,'function');
+ assert.equal(typeof get('form').submit,'function');
+ assert.equal(typeof get('files').change,'function');
+ assert.match(html,/<button id="clear"[^>]* hidden>/);
+ const hash=crypto.createHash('sha256').update(app).digest('hex').slice(0,12);
+ assert(html.includes('src="app.js?v='+hash+'"'));
+});
