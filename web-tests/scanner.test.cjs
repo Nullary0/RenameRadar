@@ -47,7 +47,7 @@ test('changing input abandons the current scan and never reads the next file',as
 test('UI serializes scans and abandons stale work after an input change',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const ids=new Map(),get=id=>{
-   if(!ids.has(id))ids.set(id,{addEventListener(){},value:'',files:[]});
+   if(!ids.has(id))ids.set(id,{addEventListener(kind,fn){this[kind]=fn;},replaceChildren(){},value:'',files:[]});
    return ids.get(id);
  };
  let reads=[],release;
@@ -59,7 +59,8 @@ test('UI serializes scans and abandons stale work after an input change',async()
  const first=vm.runInContext(`selected=chosen; byId('old').value='old-labs'; byId('new').value='new-labs'; run()`,ctx);
  assert.equal(get('.primary').disabled,true);assert.equal(get('sample').disabled,true);
  await vm.runInContext('run()',ctx);assert.deepEqual(reads,['one.md']);
- vm.runInContext('resetOutput()',ctx);assert.equal(get('status').textContent,'Stopping previous scan…');
+ get('clear').click();assert.equal(get('status').textContent,'Stopping previous scan…');
+ assert.equal(vm.runInContext('selected.length',ctx),0);
  release(Buffer.from('@old-labs'));await first;
  assert.deepEqual(reads,['one.md']);assert.equal(get('.primary').disabled,false);assert.equal(get('sample').disabled,false);
  assert.equal(get('status').textContent,'Ready when you are.');assert.equal(get('report').hidden,true);
@@ -69,7 +70,7 @@ test('show more moves focus to the first newly revealed finding',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const ids=new Map();let active=null;
  function element(tag){return {tag,children:[],attributes:{},textContent:'',value:'',files:[],
-   addEventListener(){},append(...nodes){this.children.push(...nodes);},
+   addEventListener(kind,fn){this[kind]=fn;},append(...nodes){this.children.push(...nodes);},
    replaceChildren(){if(this.children.includes(active))active=null;this.children=[];},
    setAttribute(key,value){this.attributes[key]=value;},getAttribute(key){return this.attributes[key];},
    focus(){active=this;}
@@ -87,4 +88,29 @@ test('show more moves focus to the first newly revealed finding',async()=>{
    assert.equal(active.tabIndex,-1);
  }
  assert.equal(rows.children.at(-1).tag,'article');
+});
+
+test('clear releases selected entries, resets usernames and removes old finding DOM',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const ids=new Map();
+ function element(tag){return {tag,children:[],attributes:{},textContent:'',value:'',files:[],
+   addEventListener(kind,fn){this[kind]=fn;},append(...nodes){this.children.push(...nodes);},
+   replaceChildren(){this.children=[];},setAttribute(key,value){this.attributes[key]=value;},
+   getAttribute(key){return this.attributes[key];},focus(){}};
+ }
+ const get=id=>{if(!ids.has(id))ids.set(id,element(id));return ids.get(id);};
+ const ctx=vm.createContext({document:{getElementById:get,querySelector:get,createElement:element},RenameRadar:require('../docs/scanner.js'),chosen:[fixture('private-name.md','@old-labs')]});
+ vm.runInContext(fs.readFileSync(require.resolve('../docs/app.js'),'utf8'),ctx);
+ await vm.runInContext(`selected=chosen; byId('old').value='old-labs'; byId('new').value='new-labs'; run()`,ctx);
+ assert.equal(get('findings').children.length,1);
+ get('clear').click();
+ assert.equal(vm.runInContext('selected.length',ctx),0);
+ assert.equal(vm.runInContext('report',ctx),null);
+ assert.equal(get('findings').children.length,0);
+ assert.equal(get('categories').children.length,0);
+ for(const id of ['old','new','files','folder'])assert.equal(get(id).value,'');
+ assert.equal(get('selection').textContent,'Nothing selected.');
+ assert.equal(get('report').hidden,true);
+ await vm.runInContext('run()',ctx);
+ assert.match(get('status').textContent,/Choose a folder or files first/);
 });

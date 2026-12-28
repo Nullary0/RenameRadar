@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adds a browser clear action to cancel a pending scan and reset selected files, usernames and displayed results; stale result elements are removed when inputs change. Downloaded reports are unaffected.
+
 ## 1.2.1 (unreleased)
 
 - Fixes false negatives for the documented GitHub SSH-over-HTTPS-port clone URL (`ssh://git@ssh.github.com:443/OWNER/REPO.git`) and `redirect.github.com` repository reference URLs. Both browser and CLI use existing repository/remote risk categories with no report-format or privacy changes.
